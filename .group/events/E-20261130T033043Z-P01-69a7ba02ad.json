@@ -1,0 +1,96 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261130T033043Z-P01-69a7ba02ad",
+  "event_type": "change_published",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-11-30T03:30:43.571221Z",
+  "related_events": [],
+  "change_id": "C-P01-e9fb499c0a",
+  "branch": "people/P01/layout-engine",
+  "commit": "b90f2c7d941e514151b551170baff8f0a1047cc9",
+  "summary": "Establish shared TypeScript, React, Vite development foundation and draft Diagram Model contracts for team review.",
+  "base_commit": "98ddd17387ecdda09d068e767dace9cfac291b7d",
+  "files_changed": [
+    "README.md",
+    "docs/diagram-model.md",
+    "index.html",
+    "package-lock.json",
+    "package.json",
+    "scripts/run-validation.mjs",
+    "src/App.tsx",
+    "src/editor/contracts.ts",
+    "src/layout/contracts.ts",
+    "src/main.tsx",
+    "src/model/types.ts",
+    "src/persistence/contracts.ts",
+    "src/region/contracts.ts",
+    "src/styles.css",
+    "tests/app.test.tsx",
+    "tests/setup.ts",
+    "tsconfig.json",
+    "vite.config.ts"
+  ],
+  "interface_changes": [
+    "Draft shared model separates graph, layout, and region view state in src/model/types.ts.",
+    "Drafts P01 layout, P02 editor, P03 region projection, and JSON persistence contracts for team review; no production layout or P02/P03 feature is implemented."
+  ],
+  "tests_run": [
+    "[\"node\", \"scripts/run-validation.mjs\", \"install\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"build\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"test\"]"
+  ],
+  "known_issues": [
+    "Node has no width or height; documentation's center-anchor statement conflicts with its statement that anchoring remains undecided.",
+    "Region has parent and member relationships but no persisted position or size.",
+    "Edge routes are point arrays without explicit manual-versus-automatic provenance or ownership.",
+    "Collapse preservation is a model/documentation rule; no runtime behavior currently enforces preservation of source graph and layout.",
+    "Partial layout cannot distinguish never-laid-out from saved-but-incomplete data or identify layout source.",
+    "Cross-module decisions remain: layout input omits regions; projection requires positions/routes while layout can be partial; editor receives both model and derived projection; projected region IDs can collide with arbitrary node IDs.",
+    "Persistence only declares load/save; JSON serialization, validation, and migration implementation are deferred.",
+    "Build, Vitest, and manual isolated-worktree validation passed; formal groupctl test has not been run.",
+    "Node.js must be on PATH for groupctl validation; this host's default PATH omits the installed Node.js directory."
+  ],
+  "proposed_for_integration": false,
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "install"
+        ],
+        "exit_code": 0,
+        "stdout": "\nadded 117 packages, and audited 118 packages in 40s\n\n21 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "build"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 build\n> tsc --noEmit && vite build\n\n\u001b[36mvite v8.4.0 \u001b[32mbuilding client environment for production...\u001b[36m\u001b[39m\ntransforming...\n✓ 36 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.46 kB │ gzip:   0.30 kB\ndist/assets/index-YIGkDl6Q.css   16.19 kB │ gzip:   2.91 kB\ndist/assets/index-D9ymBf3R.js   397.02 kB │ gzip: 125.57 kB\n\n\u001b[32m✓ built in 644ms\u001b[39m\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "test"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/USER/AppData/Local/Temp/groupctl-test-vji0p_rb/checkout\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  11:30:24\n   Duration  4.77s (environment 70%, setup 14%, tests 6%, import 5%, transform 3%)\n\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}
