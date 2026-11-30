@@ -1,0 +1,8 @@
+{
+  "protocol_version": "0.1",
+  "group_id": "O",
+  "canonical_branch": "main",
+  "assignment_file": ".group/assignment/assignment.md",
+  "remote": "origin",
+  "validation_commands": []
+}
