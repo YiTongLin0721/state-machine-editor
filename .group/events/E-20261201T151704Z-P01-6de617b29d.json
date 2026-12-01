@@ -1,0 +1,95 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261201T151704Z-P01-6de617b29d",
+  "event_type": "change_published",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-01T15:17:04.877800Z",
+  "related_events": [],
+  "change_id": "C-P01-df76872bd8",
+  "branch": "people/P01/layout-engine",
+  "commit": "bb8386f7e82be0171f1d24217c9f68d1b0b06c82",
+  "summary": "Implement flat and hierarchical Sugiyama layout engine with crossing reduction, size-aware coordinate assignment, obstacle-aware edge routing, and shared layout adapters.",
+  "base_commit": "f8a7b1b40975d371473d7e55d64253cd50fcad48",
+  "files_changed": [
+    "docs/layout-engine.md",
+    "src/layout/adjacent-transposition.ts",
+    "src/layout/algorithm-types.ts",
+    "src/layout/contracts.ts",
+    "src/layout/coordinate-assignment.ts",
+    "src/layout/crossing-count.ts",
+    "src/layout/crossing-ordering.ts",
+    "src/layout/crossing-reduction.ts",
+    "src/layout/cycle-handling.ts",
+    "src/layout/dummy-node-insertion.ts",
+    "src/layout/edge-routing.ts",
+    "src/layout/flat-layout.ts",
+    "src/layout/graph-preprocessing.ts",
+    "src/layout/hierarchical-layout.ts",
+    "src/layout/index.ts",
+    "src/layout/layer-assignment.ts",
+    "tests/layout-algorithm.test.ts",
+    "tests/layout-coordinate-routing.test.ts",
+    "tests/layout-crossing-reduction.test.ts",
+    "tests/layout-hierarchical.test.ts",
+    "tests/layout.test.ts"
+  ],
+  "interface_changes": [
+    "Implements InitialLayout and AutomaticEdgeRouter through exported layout entry points without breaking existing shared contracts.",
+    "Supports flat and nested Region layouts, missing-only geometry generation, and revision-bound automatic routing.",
+    "Provides configurable layout options, diagnostic runners, algorithm tests, and technical documentation."
+  ],
+  "tests_run": [
+    "[\"node\", \"scripts/run-validation.mjs\", \"install\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"build\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"test\"]"
+  ],
+  "known_issues": [
+    "Crossing reduction and hierarchical layout are heuristic and do not guarantee globally optimal results.",
+    "Bounded A* routing may fail; failed routes are not marked as valid.",
+    "Existing fixed geometry may prevent ideal placement or Region containment.",
+    "Comprehensive layout quality evaluation, performance benchmarking, and editor integration remain pending."
+  ],
+  "proposed_for_integration": true,
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "install"
+        ],
+        "exit_code": 0,
+        "stdout": "\nadded 117 packages, and audited 118 packages in 16s\n\n21 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "build"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 build\n> tsc --noEmit && vite build\n\n\u001b[36mvite v8.4.0 \u001b[32mbuilding client environment for production...\u001b[36m\u001b[39m\ntransforming...\n✓ 36 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.46 kB │ gzip:   0.30 kB\ndist/assets/index-YIGkDl6Q.css   16.19 kB │ gzip:   2.91 kB\ndist/assets/index-D9ymBf3R.js   397.02 kB │ gzip: 125.57 kB\n\n\u001b[32m✓ built in 517ms\u001b[39m\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "test"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/USER/AppData/Local/Temp/groupctl-test-ox2p_r5g/checkout\n\n\n Test Files  10 passed (10)\n      Tests  90 passed (90)\n   Start at  23:16:31\n   Duration  19.94s (environment 68%, setup 22%, transform 5%, tests 2%, import 1%, worker 1%)\n\nEnvironment  jsdom was created 10 times · 67.66s total, 68% of tracked time\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\n\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}
