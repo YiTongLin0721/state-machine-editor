@@ -1,0 +1,99 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261201T085256Z-P01-970fe4aebf",
+  "event_type": "change_published",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-01T08:52:56.854308Z",
+  "related_events": [],
+  "change_id": "C-P01-fad12d3c31",
+  "branch": "people/P01/layout-engine",
+  "commit": "bf51cc15b29fff8e709e695fd58f04cfd70fd1e7",
+  "summary": "Revise shared Diagram Model and module contracts following P02/P03 reviews; supersedes draft C-P01-e9fb499c0a (source commit b90f2c7d941e514151b551170baff8f0a1047cc9).",
+  "base_commit": "98ddd17387ecdda09d068e767dace9cfac291b7d",
+  "files_changed": [
+    "README.md",
+    "docs/diagram-model.md",
+    "index.html",
+    "package-lock.json",
+    "package.json",
+    "scripts/run-validation.mjs",
+    "src/App.tsx",
+    "src/editor/contracts.ts",
+    "src/editor/transactions.ts",
+    "src/layout/contracts.ts",
+    "src/main.tsx",
+    "src/model/geometry.ts",
+    "src/model/types.ts",
+    "src/model/validation.ts",
+    "src/persistence/contracts.ts",
+    "src/region/contracts.ts",
+    "src/styles.css",
+    "tests/app.test.tsx",
+    "tests/editor-transactions.test.ts",
+    "tests/helpers/diagram.ts",
+    "tests/layout.test.ts",
+    "tests/model.test.ts",
+    "tests/persistence.test.ts",
+    "tests/region-projection.test.ts",
+    "tests/setup.ts",
+    "tsconfig.json",
+    "vite.config.ts"
+  ],
+  "interface_changes": [
+    "Adds persisted node/region geometry, global coordinates, route provenance, runtime validation, and strict JSON restore rules while retaining graph/layout/view separation.",
+    "Adds complete-node-size LayoutInput, missing-only layout merge, revision-bound automatic route results, typed atomic editor transactions, and deterministic read-only region projections.",
+    "Adds shared pure helpers and tests; no Sugiyama algorithm, React Flow editing UI, or concrete persistence backend is included."
+  ],
+  "tests_run": [
+    "[\"node\", \"scripts/run-validation.mjs\", \"install\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"build\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"test\"]"
+  ],
+  "known_issues": [
+    "Stale Auto routes are preserved on restore and are not automatically rerouted; the controller must explicitly request a revision-bound router pass.",
+    "Region bounds are not required to contain descendant geometry; empty regions are permitted."
+  ],
+  "proposed_for_integration": true,
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "install"
+        ],
+        "exit_code": 0,
+        "stdout": "\nadded 117 packages, and audited 118 packages in 32s\n\n21 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "build"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 build\n> tsc --noEmit && vite build\n\n\u001b[36mvite v8.4.0 \u001b[32mbuilding client environment for production...\u001b[36m\u001b[39m\ntransforming...\n✓ 36 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.46 kB │ gzip:   0.30 kB\ndist/assets/index-YIGkDl6Q.css   16.19 kB │ gzip:   2.91 kB\ndist/assets/index-D9ymBf3R.js   397.02 kB │ gzip: 125.57 kB\n\n\u001b[32m✓ built in 2.25s\u001b[39m\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "test"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/USER/AppData/Local/Temp/groupctl-test-113krbww/checkout\n\n\n Test Files  6 passed (6)\n      Tests  24 passed (24)\n   Start at  16:52:20\n   Duration  17.65s (environment 80%, setup 14%, transform 2%, import 1%, tests 1%, worker 1%)\n\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}

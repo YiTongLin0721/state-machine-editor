@@ -1,0 +1,32 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261130T091652Z-P02-5f316c2058",
+  "event_type": "review",
+  "group_id": "O",
+  "person_id": "P02",
+  "created_at": "2026-11-30T09:16:52.465125Z",
+  "related_events": [
+    "E-20261130T033043Z-P01-69a7ba02ad"
+  ],
+  "change_id": "C-P01-e9fb499c0a",
+  "verdict": "accept_with_changes",
+  "summary": "Tooling and shared model separation are suitable as a draft. Resolve geometry, edit transactions, route ownership, projection and restore contracts before integration as the shared API.",
+  "issues": [
+    "01 [improvement] Locked React/DOM 19.3.1, TypeScript 5.9.3, Vite 8.4.0 and React Flow 12.8.4 fit the shell. Pin a team Node version and add a browser interaction test when the editor exists.",
+    "02 [required] src/model/types.ts has stable string IDs but no integrity contract. Require nonempty unique IDs per type, valid endpoints and member/parent references, acyclic regions and defined direct membership. Delete node, incident edges, their layout entries and region membership atomically.",
+    "03 [required] docs/diagram-model.md declares centers while marking anchoring undecided. src/model/types.ts and src/layout/contracts.ts have no shared geometry. Agree finite center coordinates, dimensions/default diameter by kind and common circle perimeter/handle rules.",
+    "04 [required] LayoutData.edgeRoutes stores raw point arrays. Define route provenance and interior waypoints, calculate live endpoints, preserve manual waypoints and invalidate or recompute affected auto routes on move. Keep distinct edge IDs for parallel transitions and define custom loop rendering.",
+    "05 [required] src/App.tsx has no model adapter. Persist global diagram coordinates, convert pointer client coordinates with React Flow viewport APIs, set center origin explicitly and convert parent-relative positions using the parent top-left when using nested nodes.",
+    "06 [required] DiagramEditorProps takes two snapshots and replaces the whole model using onModelChange. Apply typed edits to current controller state with revision/diagram guards for stale interactions. Derive projection in the same revision and make layout an explicit operation.",
+    "07 [required] src/region/contracts.ts mixes unrestricted node strings and region prefixes and lacks explicit RegionId, expanded bounds and proxy edge editing rules. Use collision-free IDs, explicit source mappings and same-revision pure derivation. Keep proxy edits out of canonical geometry, hide collapse-induced internal edges and rebuild on expand from untouched originals.",
+    "08 [required] Partial model layout conflicts with required projection positions. Define new/imported versus restored load intent, deterministic transient placement for missing geometry or a validation error, immediate placement on node creation and no automatic re-layout on restore.",
+    "09 [required] src/layout/contracts.ts has only nodes/edges and fixed positions. Specify region/geometry inputs or explicit orchestration policy, merge generated missing entries only, keep persistence versioned and runtime-validated, and test geometry and collapse/save/restore across all contracts."
+  ],
+  "tests_run": [
+    "groupctl test C-P01-e9fb499c0a: locked install, TypeScript/Vite build and Vitest shell smoke test (1/1) passed on exact commit. Editor behavior is outside this test."
+  ],
+  "inspected_commit": "b90f2c7d941e514151b551170baff8f0a1047cc9",
+  "evidence": [
+    "Exact-commit test_result E-20261130T091520Z-P02-151fe340ea; published source event E-20261130T033043Z-P01-69a7ba02ad."
+  ]
+}
