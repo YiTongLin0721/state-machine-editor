@@ -4,5 +4,9 @@
   "canonical_branch": "main",
   "assignment_file": ".group/assignment/assignment.md",
   "remote": "origin",
-  "validation_commands": []
+  "validation_commands": [
+    ["node", "scripts/run-validation.mjs", "install"],
+    ["node", "scripts/run-validation.mjs", "build"],
+    ["node", "scripts/run-validation.mjs", "test"]
+  ]
 }
