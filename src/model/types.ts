@@ -1,3 +1,4 @@
+export type DiagramId = string;
 export type NodeId = string;
 export type EdgeId = string;
 export type RegionId = string;
@@ -7,6 +8,18 @@ export type NodeKind = 'state' | 'initial' | 'final';
 export interface Point {
   x: number;
   y: number;
+}
+
+export interface Size {
+  width: number;
+  height: number;
+}
+
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
 }
 
 export interface Node {
@@ -37,9 +50,32 @@ export interface DiagramGraph {
   regions: Region[];
 }
 
+export interface NodeGeometry {
+  center: Point;
+  size: Size;
+}
+
+export interface RegionGeometry {
+  bounds: Rect;
+}
+
+export interface AutoEdgeRoute {
+  mode: 'auto';
+  waypoints: Point[];
+  stale: boolean;
+}
+
+export interface ManualEdgeRoute {
+  mode: 'manual';
+  waypoints: Point[];
+}
+
+export type EdgeRoute = AutoEdgeRoute | ManualEdgeRoute;
+
 export interface LayoutData {
-  nodePositions: Partial<Record<NodeId, Point>>;
-  edgeRoutes: Partial<Record<EdgeId, Point[]>>;
+  nodeGeometry: Partial<Record<NodeId, NodeGeometry>>;
+  regionGeometry: Partial<Record<RegionId, RegionGeometry>>;
+  edgeRoutes: Partial<Record<EdgeId, EdgeRoute>>;
 }
 
 export interface DiagramViewState {
@@ -48,7 +84,14 @@ export interface DiagramViewState {
 
 export interface DiagramModel {
   schemaVersion: 1;
+  id: DiagramId;
   graph: DiagramGraph;
   layout: LayoutData;
   view: DiagramViewState;
+}
+
+export interface DiagramSnapshot {
+  diagramId: DiagramId;
+  revision: number;
+  model: DiagramModel;
 }
