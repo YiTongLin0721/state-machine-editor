@@ -1,0 +1,64 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261201T091232Z-P01-c311332af5",
+  "event_type": "integration_result",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-01T09:12:32.117357Z",
+  "related_events": [
+    "E-20261201T085256Z-P01-970fe4aebf"
+  ],
+  "change_id": "C-P01-fad12d3c31",
+  "target_branch": "people/P01/layout-engine",
+  "result": "success",
+  "merge_commit": "153c2d4bd2b9beeb658307447bd9ce99d7da89e9",
+  "conflicts": [],
+  "conflict_resolution_summary": "No merge conflicts. The source commit was already an ancestor of P01 current history; no conflict resolution was needed.",
+  "verification": {
+    "build": "pass",
+    "tests": "pass",
+    "semantic_review": "pass"
+  },
+  "summary": "Semantic assessment: shared model and contracts are internally consistent with assignment responsibilities; validation config uses portable npm wrapper, and this exact commit preserves the reviewed architecture and tests. No second-round member review is recorded; groupctl permits INT without it.",
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "install"
+        ],
+        "exit_code": 0,
+        "stdout": "\nadded 117 packages, and audited 118 packages in 39s\n\n21 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "build"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 build\n> tsc --noEmit && vite build\n\n\u001b[36mvite v8.4.0 \u001b[32mbuilding client environment for production...\u001b[36m\u001b[39m\ntransforming...\n✓ 36 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.46 kB │ gzip:   0.30 kB\ndist/assets/index-YIGkDl6Q.css   16.19 kB │ gzip:   2.91 kB\ndist/assets/index-D9ymBf3R.js   397.02 kB │ gzip: 125.57 kB\n\n\u001b[32m✓ built in 576ms\u001b[39m\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "test"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/USER/AppData/Local/Temp/groupctl-test-xy_shkts/checkout\n\n\n Test Files  6 passed (6)\n      Tests  24 passed (24)\n   Start at  17:12:05\n   Duration  17.98s (environment 67%, setup 24%, transform 5%, import 2%, tests 2%, worker 1%)\n\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}
