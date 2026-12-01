@@ -55,13 +55,20 @@ export function createLayoutInput(
   graph: DiagramGraph,
   existingLayout: LayoutData,
 ): LayoutInput {
-  const nodeSizes: Record<NodeId, Size> = {};
-  for (const node of graph.nodes) {
-    nodeSizes[node.id] =
-      existingLayout.nodeGeometry[node.id]?.size ?? {
-        ...DEFAULT_NODE_SIZE[node.kind],
-      };
-  }
+  const nodeSizes = Object.fromEntries(
+    graph.nodes.map((node) => {
+      const savedGeometry = Object.hasOwn(
+        existingLayout.nodeGeometry,
+        node.id,
+      )
+        ? existingLayout.nodeGeometry[node.id]
+        : undefined;
+      return [
+        node.id,
+        savedGeometry?.size ?? { ...DEFAULT_NODE_SIZE[node.kind] },
+      ];
+    }),
+  ) as Record<NodeId, Size>;
   return { graph, existingLayout, nodeSizes };
 }
 
@@ -86,13 +93,20 @@ export function mergeRoutedEdges(
   const merged: LayoutData['edgeRoutes'] = { ...existing };
 
   for (const [edgeId, route] of Object.entries(generated)) {
-    const current = existing[edgeId];
+    const current = Object.hasOwn(existing, edgeId)
+      ? existing[edgeId]
+      : undefined;
     if (
       route &&
       !route.stale &&
       (!current || (current.mode === 'auto' && current.stale))
     ) {
-      merged[edgeId] = route;
+      Object.defineProperty(merged, edgeId, {
+        value: route,
+        enumerable: true,
+        configurable: true,
+        writable: true,
+      });
     }
   }
 
@@ -141,9 +155,19 @@ export function applyRouteResult(
         errors: [`Route result for edge "${edgeId}" is still stale.`],
       };
     }
-    const currentRoute = current.model.layout.edgeRoutes[edgeId];
+    const currentRoute = Object.hasOwn(
+      current.model.layout.edgeRoutes,
+      edgeId,
+    )
+      ? current.model.layout.edgeRoutes[edgeId]
+      : undefined;
     if (!currentRoute || (currentRoute.mode === 'auto' && currentRoute.stale)) {
-      eligible[edgeId] = route;
+      Object.defineProperty(eligible, edgeId, {
+        value: route,
+        enumerable: true,
+        configurable: true,
+        writable: true,
+      });
     }
   }
 
@@ -182,7 +206,12 @@ function mergeMissing<T>(
 
   for (const [id, value] of Object.entries(generated)) {
     if (!Object.hasOwn(existing, id)) {
-      merged[id] = value;
+      Object.defineProperty(merged, id, {
+        value,
+        enumerable: true,
+        configurable: true,
+        writable: true,
+      });
     }
   }
 
