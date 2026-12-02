@@ -57,6 +57,12 @@ interface SoftRegion {
   readonly bottom: number;
 }
 
+interface ParallelLane {
+  readonly offset: number;
+  readonly index: number;
+  readonly count: number;
+}
+
 type ExitSide = 'left' | 'right' | 'top' | 'bottom';
 
 interface GridPoint {
@@ -107,7 +113,7 @@ export function routeLayeredEdges(
   const routeEntries: [EdgeId, AutoEdgeRoute][] = [];
   const diagnostics: EdgeRoutingDiagnostic[] = [];
   const loopIndexes = selfLoopIndexes(edges);
-  const parallelOffsets = createParallelOffsets(
+  const parallelLanes = createParallelLanes(
     edges,
     parallelGap,
   );
@@ -152,7 +158,12 @@ export function routeLayeredEdges(
 
     const chain = graph.edgeChains.get(edge.id);
     const selfLoop = edge.source === edge.target;
-    const routePoints =
+    const parallelLane = parallelLanes.get(edge.id) ?? {
+      offset: 0,
+      index: 0,
+      count: 1,
+    };
+    const preferredRoutePoints =
       selfLoop
         ? createSelfLoopRoutePoints(
             sourceGeometry,
@@ -165,9 +176,19 @@ export function routeLayeredEdges(
             chain,
             coordinates.vertexCenters,
             coordinates.allNodeGeometry,
-            parallelOffsets.get(edge.id) ?? 0,
+            parallelLane,
             useDummyWaypoints,
           );
+    const routePoints = preferredRoutePoints
+      ? moveAnchorsOutsideObstacles(
+          preferredRoutePoints,
+          sourceGeometry,
+          targetGeometry,
+          parallelLane,
+          obstacles,
+          parallelGap,
+        )
+      : undefined;
     if (
       !routePoints ||
       routePoints.some(
@@ -260,7 +281,7 @@ function createEdgeRoutePoints(
   chain: EdgeChain | undefined,
   vertexCenters: ReadonlyMap<LayoutVertexId, Point>,
   nodeGeometry: ReadonlyMap<NodeId, NodeGeometry>,
-  laneOffset: number,
+  lane: ParallelLane,
   useDummyWaypoints: boolean,
 ): Point[] | undefined {
   if (!chain) {
@@ -276,13 +297,13 @@ function createEdgeRoutePoints(
     return undefined;
   }
   if (!useDummyWaypoints) {
-    if (laneOffset === 0) {
+    if (lane.offset === 0 && lane.count === 1) {
       return [];
     }
     const source = nodeGeometry.get(edge.source)?.center;
     const target = nodeGeometry.get(edge.target)?.center;
     return source && target
-      ? [offsetMidpoint(edge, source, target, laneOffset)]
+      ? [offsetMidpoint(edge, source, target, lane.offset)]
       : undefined;
   }
   const centers = vertexIds.map((vertexId) => vertexCenters.get(vertexId));
@@ -294,14 +315,14 @@ function createEdgeRoutePoints(
     points.push(center);
   }
   const intermediate = points.slice(1, -1).map((point) => ({ ...point }));
-  if (laneOffset !== 0 && intermediate.length === 0) {
+  if (lane.offset !== 0 && intermediate.length === 0) {
     const source = nodeGeometry.get(edge.source)?.center;
     const target = nodeGeometry.get(edge.target)?.center;
     if (!source || !target) {
       return undefined;
     }
-    intermediate.push(offsetMidpoint(edge, source, target, laneOffset));
-  } else if (laneOffset !== 0) {
+    intermediate.push(offsetMidpoint(edge, source, target, lane.offset));
+  } else if (lane.offset !== 0) {
     const source = nodeGeometry.get(edge.source)?.center;
     const target = nodeGeometry.get(edge.target)?.center;
     if (!source || !target) {
@@ -310,12 +331,68 @@ function createEdgeRoutePoints(
     const normal = canonicalNormal(edge, source, target);
     for (let index = 0; index < intermediate.length; index += 1) {
       intermediate[index] = {
-        x: intermediate[index]!.x + normal.x * laneOffset,
-        y: intermediate[index]!.y + normal.y * laneOffset,
+        x: intermediate[index]!.x + normal.x * lane.offset,
+        y: intermediate[index]!.y + normal.y * lane.offset,
       };
     }
+  } else if (lane.count > 1 && intermediate.length === 0) {
+    const source = nodeGeometry.get(edge.source)?.center;
+    const target = nodeGeometry.get(edge.target)?.center;
+    if (!source || !target) {
+      return undefined;
+    }
+    intermediate.push(offsetMidpoint(edge, source, target, 0));
   }
   return intermediate;
+}
+
+function moveAnchorsOutsideObstacles(
+  anchors: readonly Point[],
+  source: NodeGeometry,
+  target: NodeGeometry,
+  lane: ParallelLane,
+  obstacles: readonly Obstacle[],
+  parallelGap: number,
+): Point[] {
+  const horizontal = Math.abs(target.center.x - source.center.x) >=
+    Math.abs(target.center.y - source.center.y);
+  const negativeSide = lane.index < Math.ceil(lane.count / 2);
+  const trackIndex = negativeSide
+    ? lane.index
+    : lane.count - lane.index - 1;
+  const trackDistance = (trackIndex + 1) * parallelGap;
+
+  return anchors.flatMap((anchor) => {
+    let point = { ...anchor };
+    for (let attempt = 0; attempt <= obstacles.length; attempt += 1) {
+      const blocking = obstacles.find(
+        (obstacle) =>
+          point.x > obstacle.left + EPSILON &&
+          point.x < obstacle.right - EPSILON &&
+          point.y > obstacle.top + EPSILON &&
+          point.y < obstacle.bottom - EPSILON,
+      );
+      if (!blocking) {
+        return [point];
+      }
+
+      point = horizontal
+        ? {
+            x: point.x,
+            y: negativeSide
+              ? blocking.top - trackDistance
+              : blocking.bottom + trackDistance,
+          }
+        : {
+            x: negativeSide
+              ? blocking.left - trackDistance
+              : blocking.right + trackDistance,
+            y: point.y,
+          };
+    }
+
+    return pointBlocked(point, obstacles) ? [] : [point];
+  });
 }
 
 function createSelfLoopRoutePoints(
@@ -830,10 +907,10 @@ function insertPointOnPath(path: Point[], point: Point): void {
   }
 }
 
-function createParallelOffsets(
+function createParallelLanes(
   edges: readonly Edge[],
   parallelGap: number,
-): ReadonlyMap<EdgeId, number> {
+): ReadonlyMap<EdgeId, ParallelLane> {
   const groups = new Map<string, Edge[]>();
   for (const edge of edges) {
     if (edge.source === edge.target) {
@@ -845,14 +922,18 @@ function createParallelOffsets(
     groups.set(key, group);
   }
 
-  const offsets = new Map<EdgeId, number>();
+  const lanes = new Map<EdgeId, ParallelLane>();
   for (const group of groups.values()) {
     group.sort((left, right) => compareIds(left.id, right.id));
-    group.forEach((edge, index) =>
-      offsets.set(edge.id, (index - (group.length - 1) / 2) * parallelGap),
-    );
+    group.forEach((edge, index) => {
+      lanes.set(edge.id, {
+        offset: (index - (group.length - 1) / 2) * parallelGap,
+        index,
+        count: group.length,
+      });
+    });
   }
-  return offsets;
+  return lanes;
 }
 
 function uniqueSorted(values: readonly number[]): number[] {

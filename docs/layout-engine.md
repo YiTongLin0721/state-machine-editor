@@ -220,6 +220,26 @@ after a finite-coordinate and obstacle-clearance check. If the bound is
 exceeded or no path is found, the edge receives an explicit diagnostic and no
 success-shaped route.
 
+Parallel edges use stable ID-ordered lane metadata. If a preferred lane or
+dummy anchor lies inside a clearance-expanded obstacle, the router relocates
+that anchor to a deterministic lane-specific track outside the obstacle before
+searching. The A* visibility search and final clearance check still apply;
+obstacles are never ignored. If no legal route can be found within the search
+bound, the edge still fails with a diagnostic. In particular, two or more
+parallel edges no longer fail solely because their initial lane midpoints are
+inside the same obstacle.
+
+The regression fixture uses A=(0,0), B=(400,0), both 40x40, and an unrelated
+60x60 node centered at (200,0), with the default clearance of 12. A single
+edge routes over the obstacle at y=42. Before the anchor correction, two
+parallel lanes placed mandatory midpoints at (200,-10) and (200,10), both
+inside the expanded obstacle rectangle [158,242] x [-42,42]; both routes then
+reported `route-not-found`, and `initialLayout` threw `LayoutExecutionError`.
+After correction, the two full paths use distinct y=-62 and y=62 tracks, with
+no diagnostics. Regression tests also check three and four lanes,
+opposite-direction edges, fixed-geometry immutability, revision identity, and
+an endpoint-clearance case that must still fail explicitly.
+
 The route stores only interior waypoints, not the endpoints; endpoint boundary
 positions remain the responsibility of the shared geometry helper/renderer.
 Source and target escape points are retained as waypoints so renderer-derived
@@ -407,7 +427,9 @@ layered and disconnected layouts; size and gap constraints; all four directions;
 ordering preservation; fixed geometry and conflict diagnostics; Region
 diagnostics; deterministic output and input immutability; prototype-like IDs;
 dummy-guided long edges; restored reversed-edge direction; self-loops,
-parallel/opposite edges; obstacle avoidance and bounded search failure; and
+parallel/opposite edges; the reported parallel-edge obstacle repro, distinct
+two-to-four-lane routes, obstacle clearance, and explicit impossible-route
+failure; bounded search failure; and
 missing/current/stale/Manual route behavior with revision-bound application.
 The suite checks concrete geometry, waypoints, and invariants, not only
 successful function calls.

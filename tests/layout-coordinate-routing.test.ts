@@ -12,6 +12,10 @@ import type {
 } from '../src/model/types';
 import type { LayoutInput } from '../src/layout/contracts';
 import { applyRouteResult, createLayoutInput } from '../src/layout/contracts';
+import {
+  initialLayout,
+  runAutomaticEdgeRouter,
+} from '../src/layout';
 import { layoutFlatGraph, routeAutomaticEdges } from '../src/layout/flat-layout';
 
 interface InputOptions {
@@ -115,6 +119,30 @@ function pointLiesOnSegment(point: Point, first: Point, second: Point): boolean 
     point.y >= Math.min(first.y, second.y) &&
     point.y <= Math.max(first.y, second.y);
   return horizontal || vertical;
+}
+
+function segmentCrossesRectInterior(
+  first: Point,
+  second: Point,
+  rect: { x: number; y: number; width: number; height: number },
+): boolean {
+  if (Math.abs(first.y - second.y) < 1e-8) {
+    return (
+      first.y > rect.y &&
+      first.y < rect.y + rect.height &&
+      Math.max(Math.min(first.x, second.x), rect.x) <
+        Math.min(Math.max(first.x, second.x), rect.x + rect.width)
+    );
+  }
+  if (Math.abs(first.x - second.x) < 1e-8) {
+    return (
+      first.x > rect.x &&
+      first.x < rect.x + rect.width &&
+      Math.max(Math.min(first.y, second.y), rect.y) <
+        Math.min(Math.max(first.y, second.y), rect.y + rect.height)
+    );
+  }
+  return true;
 }
 
 describe('flat coordinate assignment', () => {
@@ -402,6 +430,214 @@ describe('flat coordinate assignment', () => {
 });
 
 describe('edge routing', () => {
+  it('routes parallel edges around obstacles in the reported layout and router cases', () => {
+    const nodeGeometry = {
+      A: { center: { x: 0, y: 0 }, size: { width: 40, height: 40 } },
+      B: { center: { x: 400, y: 0 }, size: { width: 40, height: 40 } },
+      obstacle: {
+        center: { x: 200, y: 0 },
+        size: { width: 60, height: 60 },
+      },
+    };
+    const singleInput = createInput(
+      ['A', 'B', 'obstacle'],
+      [{ id: 'ab-1', source: 'A', target: 'B' }],
+      { nodeGeometry },
+    );
+    const parallelInput = createInput(
+      ['A', 'B', 'obstacle'],
+      [
+        { id: 'ab-1', source: 'A', target: 'B' },
+        { id: 'ab-2', source: 'A', target: 'B' },
+      ],
+      { nodeGeometry },
+    );
+    const single = runAutomaticEdgeRouter({
+      diagramId: 'diagram',
+      revision: 7,
+      graph: singleInput.graph,
+      layout: singleInput.existingLayout,
+      edgeIds: ['ab-1'],
+    });
+    const parallel = runAutomaticEdgeRouter({
+      diagramId: 'diagram',
+      revision: 7,
+      graph: parallelInput.graph,
+      layout: parallelInput.existingLayout,
+      edgeIds: ['ab-1', 'ab-2'],
+    });
+    const savedInput = JSON.stringify(parallelInput);
+    const geometry = new Map<NodeId, NodeGeometry>(
+      Object.entries(nodeGeometry) as [NodeId, NodeGeometry][],
+    );
+
+    expect(Object.keys(single.routes)).toEqual(['ab-1']);
+    expect(single.diagnostics).toEqual([]);
+    expect(single.routes['ab-1']?.waypoints).toEqual([
+      { x: 33, y: 0 },
+      { x: 33, y: 42 },
+      { x: 367, y: 42 },
+      { x: 367, y: 0 },
+    ]);
+    expect(Object.keys(parallel.routes).sort()).toEqual(['ab-1', 'ab-2']);
+    expect(parallel.diagnostics).toEqual([]);
+    expect(parallel.diagramId).toBe('diagram');
+    expect(parallel.baseRevision).toBe(7);
+    for (const edgeId of ['ab-1', 'ab-2']) {
+      const edge = parallelInput.graph.edges.find((candidate) => candidate.id === edgeId)!;
+      const path = routePath(edge, parallel.routes[edgeId]!, geometry);
+      for (let index = 0; index < path.length - 1; index += 1) {
+        expect(
+          segmentCrossesRectInterior(
+            path[index]!,
+            path[index + 1]!,
+            { x: 158, y: -42, width: 84, height: 84 },
+          ),
+        ).toBe(false);
+      }
+    }
+    expect(parallel.routes['ab-1']?.waypoints).not.toEqual(
+      parallel.routes['ab-2']?.waypoints,
+    );
+    expect(() => initialLayout(parallelInput)).not.toThrow();
+    expect(
+      Object.keys(initialLayout(parallelInput).edgeRoutes).sort(),
+    ).toEqual(['ab-1', 'ab-2']);
+    expect(JSON.stringify(parallelInput)).toBe(savedInput);
+  });
+
+  it('keeps three or more parallel and opposite-direction routes distinct around obstacles', () => {
+    const nodeGeometry = {
+      A: { center: { x: 0, y: 0 }, size: { width: 40, height: 40 } },
+      B: { center: { x: 400, y: 0 }, size: { width: 40, height: 40 } },
+      obstacle: {
+        center: { x: 200, y: 0 },
+        size: { width: 60, height: 60 },
+      },
+    };
+
+    for (const count of [3, 4]) {
+      const edges = Array.from({ length: count }, (_, index) => ({
+        id: `ab-${index + 1}`,
+        source: 'A',
+        target: 'B',
+      }));
+      const input = createInput(
+        ['A', 'B', 'obstacle'],
+        edges,
+        { nodeGeometry },
+      );
+      const result = runAutomaticEdgeRouter({
+        diagramId: 'diagram',
+        revision: 8,
+        graph: input.graph,
+        layout: input.existingLayout,
+        edgeIds: edges.map((edge) => edge.id),
+      });
+      const repeated = runAutomaticEdgeRouter({
+        diagramId: 'diagram',
+        revision: 8,
+        graph: input.graph,
+        layout: input.existingLayout,
+        edgeIds: edges.map((edge) => edge.id),
+      });
+      const geometries = new Map<NodeId, NodeGeometry>(
+        Object.entries(nodeGeometry) as [NodeId, NodeGeometry][],
+      );
+      const signatures = edges.map((edge) => {
+        const route = result.routes[edge.id]!;
+        const path = routePath(edge, route, geometries);
+        for (let index = 0; index < path.length - 1; index += 1) {
+          expect(
+            segmentCrossesRectInterior(
+              path[index]!,
+              path[index + 1]!,
+              { x: 158, y: -42, width: 84, height: 84 },
+            ),
+          ).toBe(false);
+        }
+        return JSON.stringify(route.waypoints);
+      });
+
+      expect(Object.keys(result.routes).sort()).toEqual(
+        edges.map((edge) => edge.id).sort(),
+      );
+      expect(result.diagnostics).toEqual([]);
+      expect(new Set(signatures).size).toBe(count);
+      expect(repeated).toEqual(result);
+    }
+
+    const bidirectional = createInput(
+      ['A', 'B', 'obstacle'],
+      [
+        { id: 'a-to-b', source: 'A', target: 'B' },
+        { id: 'b-to-a', source: 'B', target: 'A' },
+      ],
+      { nodeGeometry },
+    );
+    const result = runAutomaticEdgeRouter({
+      diagramId: 'diagram',
+      revision: 9,
+      graph: bidirectional.graph,
+      layout: bidirectional.existingLayout,
+      edgeIds: ['a-to-b', 'b-to-a'],
+    });
+
+    expect(Object.keys(result.routes).sort()).toEqual(['a-to-b', 'b-to-a']);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.routes['a-to-b']?.waypoints).not.toEqual(
+      result.routes['b-to-a']?.waypoints,
+    );
+    const bidirectionalGeometry = new Map<NodeId, NodeGeometry>(
+      Object.entries(nodeGeometry) as [NodeId, NodeGeometry][],
+    );
+    for (const edge of bidirectional.graph.edges) {
+      const path = routePath(edge, result.routes[edge.id]!, bidirectionalGeometry);
+      for (let index = 0; index < path.length - 1; index += 1) {
+        expect(
+          segmentCrossesRectInterior(
+            path[index]!,
+            path[index + 1]!,
+            { x: 158, y: -42, width: 84, height: 84 },
+          ),
+        ).toBe(false);
+      }
+    }
+  });
+
+  it('keeps explicit route failure when endpoint clearance is blocked', () => {
+    const input = createInput(
+      ['A', 'B', 'nearby-obstacle'],
+      [{ id: 'ab', source: 'A', target: 'B' }],
+      {
+        nodeGeometry: {
+          A: { center: { x: 0, y: 0 }, size: { width: 40, height: 40 } },
+          B: { center: { x: 240, y: 0 }, size: { width: 40, height: 40 } },
+          'nearby-obstacle': {
+            center: { x: 55, y: 0 },
+            size: { width: 40, height: 40 },
+          },
+        },
+      },
+    );
+    const result = runAutomaticEdgeRouter({
+      diagramId: 'diagram',
+      revision: 10,
+      graph: input.graph,
+      layout: input.existingLayout,
+      edgeIds: ['ab'],
+    });
+
+    expect(result.routes.ab).toBeUndefined();
+    expect(result.diagnostics).toContainEqual(
+      expect.objectContaining({
+        code: 'route-failed',
+        entityIds: ['ab'],
+        message: expect.stringContaining('No obstacle-free polyline'),
+      }),
+    );
+  });
+
   it('uses dummy coordinates for long-edge routing and restores reversed direction', () => {
     const long = layoutFlatGraph(
       createInput(
