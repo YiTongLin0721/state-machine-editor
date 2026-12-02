@@ -1,0 +1,96 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261202T114037Z-P01-bd129f9108",
+  "event_type": "change_published",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-02T11:40:37.677600Z",
+  "related_events": [],
+  "change_id": "C-P01-53d6d98610",
+  "branch": "people/P01/layout-engine",
+  "commit": "5d4c2e3e877f873f4cf338bb8c244f6e97cff441",
+  "summary": "Supersede C-P01-df76872bd8 with the complete flat and hierarchical Layout Engine and fix parallel-edge obstacle routing reported in P02 review E-20261202T062350Z-P02-a4daa82185.",
+  "base_commit": "f8a7b1b40975d371473d7e55d64253cd50fcad48",
+  "files_changed": [
+    "docs/layout-engine.md",
+    "src/layout/adjacent-transposition.ts",
+    "src/layout/algorithm-types.ts",
+    "src/layout/contracts.ts",
+    "src/layout/coordinate-assignment.ts",
+    "src/layout/crossing-count.ts",
+    "src/layout/crossing-ordering.ts",
+    "src/layout/crossing-reduction.ts",
+    "src/layout/cycle-handling.ts",
+    "src/layout/dummy-node-insertion.ts",
+    "src/layout/edge-routing.ts",
+    "src/layout/flat-layout.ts",
+    "src/layout/graph-preprocessing.ts",
+    "src/layout/hierarchical-layout.ts",
+    "src/layout/index.ts",
+    "src/layout/layer-assignment.ts",
+    "tests/layout-algorithm.test.ts",
+    "tests/layout-coordinate-routing.test.ts",
+    "tests/layout-crossing-reduction.test.ts",
+    "tests/layout-hierarchical.test.ts",
+    "tests/layout.test.ts"
+  ],
+  "interface_changes": [
+    "Supersedes C-P01-df76872bd8; includes the complete flat and hierarchical Layout Engine plus the parallel-edge obstacle routing fix responding to E-20261202T062350Z-P02-a4daa82185.",
+    "Parallel lane anchors blocked by clearance-expanded obstacles are deterministically relocated to distinct tracks; A* search and final obstacle validation remain enforced. Existing public contracts are unchanged.",
+    "Adds regression coverage for two-to-four parallel edges, opposite-direction edges, fixed geometry, deterministic output, initialLayout and automaticEdgeRouter compatibility, and explicit route failure."
+  ],
+  "tests_run": [
+    "[\"node\", \"scripts/run-validation.mjs\", \"install\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"build\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"test\"]"
+  ],
+  "known_issues": [
+    "Controller initialization must be gated by originating diagram and revision, merge missing geometry only, and be skipped on restore; this remains for Controller review/integration.",
+    "Controller must surface per-edge routing diagnostics and apply only successful current results; automaticEdgeRouter may otherwise expose partial or empty route results.",
+    "Broader invalidation of routes affected by moved obstacles requires an agreed policy; collapsed-proxy routing remains the Region projection responsibility; rendered crossing quality and browser integration remain unverified.",
+    "Crossing reduction and hierarchical layout are heuristic and do not guarantee global optimality; bounded A* may fail and reports failure rather than a valid route; fixed geometry may constrain placement or Region containment.",
+    "Comprehensive layout quality evaluation, performance benchmarking, and editor integration remain pending."
+  ],
+  "proposed_for_integration": true,
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "install"
+        ],
+        "exit_code": 0,
+        "stdout": "\nadded 117 packages, and audited 118 packages in 31s\n\n21 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "build"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 build\n> tsc --noEmit && vite build\n\n\u001b[36mvite v8.4.0 \u001b[32mbuilding client environment for production...\u001b[36m\u001b[39m\ntransforming...\n✓ 36 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.46 kB │ gzip:   0.30 kB\ndist/assets/index-YIGkDl6Q.css   16.19 kB │ gzip:   2.91 kB\ndist/assets/index-D9ymBf3R.js   397.02 kB │ gzip: 125.57 kB\n\n\u001b[32m✓ built in 622ms\u001b[39m\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "test"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/USER/AppData/Local/Temp/groupctl-test-7rlcs_op/checkout\n\n\n Test Files  10 passed (10)\n      Tests  93 passed (93)\n   Start at  19:39:56\n   Duration  27.52s (environment 77%, setup 16%, transform 4%, worker 1%, tests 1%, import 1%)\n\nEnvironment  jsdom was created 10 times · 106.20s total, 77% of tracked time\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\n\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}
