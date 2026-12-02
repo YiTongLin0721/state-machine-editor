@@ -1,0 +1,28 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261202T062350Z-P02-a4daa82185",
+  "event_type": "review",
+  "group_id": "O",
+  "person_id": "P02",
+  "created_at": "2026-12-02T06:23:50.142230Z",
+  "related_events": [
+    "E-20261201T151704Z-P01-6de617b29d"
+  ],
+  "change_id": "C-P01-df76872bd8",
+  "verdict": "accept_with_changes",
+  "summary": "The center-based missing-only layout and revision-bound rerouting fit P02 contracts. Fix avoidable parallel-edge routing failure before integration and verify controller behavior on partial results and restore.",
+  "issues": [
+    "High, required before integration: src/layout/edge-routing.ts:258,540,569 treats offset midpoints as mandatory even when inside a padded obstacle. Reproduced on exact commit: A=(0,0) and B=(400,0), each 40x40; an unrelated 60x60 state centered at (200,0). One A-to-B edge routes at y=42. Adding a second independent A-to-B edge yields zero routes and two route-not-found diagnostics; initialLayout throws LayoutExecutionError. Treat lane/dummy anchors as soft preferences or retry from valid anchors, and add a combined parallel-plus-obstacle regression.",
+    "Integration requirement: initialLayout is synchronous and LayoutResult has no diagram/revision identity. Controller must gate any deferred initialization on the originating diagram and revision, merge missing only, and skip initialization on restore. applyRouteResult already checks diagram and revision and preserves Manual and current Auto routes.",
+    "Integration risk: runAutomaticEdgeRouter exposes per-edge failure diagnostics; automaticEdgeRouter omits them and can return partial or empty routes. Controller should apply only successful current results, leave failed automatic paths stale with display fallback, and surface diagnostics rather than treating an empty response as success.",
+    "Scope/coverage: incident auto invalidation is performed by editor transactions and the router only handles requested missing/stale IDs. A formerly unrelated current route may now intersect a moved obstacle; broader invalidation needs an agreed policy and combined tests. Canonical routing does not handle projected collapsed proxies; use P03 projection separately. Final rendered crossing quality and browser integration remain unverified."
+  ],
+  "tests_run": [
+    "groupctl test C-P01-df76872bd8: npm ci, TypeScript/Vite build, 10 Vitest files and 90 tests passed on the exact change commit.",
+    "Independent Node fixture on exact archived source: single edge routed; two parallel edges failed in both automatic routing and initial layout."
+  ],
+  "inspected_commit": "bb8386f7e82be0171f1d24217c9f68d1b0b06c82",
+  "evidence": [
+    "Formal test event E-20261202T062147Z-P02-343a94a98a; source publication E-20261201T151704Z-P01-6de617b29d."
+  ]
+}
