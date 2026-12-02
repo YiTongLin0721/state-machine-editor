@@ -1,0 +1,20 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261201T091448Z-P01-cb2c40a1a9",
+  "event_type": "test_result",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-01T09:14:48.365300Z",
+  "related_events": [],
+  "scope": "main",
+  "commit": "98ddd17387ecdda09d068e767dace9cfac291b7d",
+  "commands": [],
+  "automated_result": "not_available",
+  "passed": null,
+  "failed": null,
+  "skipped": null,
+  "human_checks_required": [],
+  "summary": "Automated validation: not_available",
+  "command_results": [],
+  "validation_issues": []
+}
