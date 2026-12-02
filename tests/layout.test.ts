@@ -73,6 +73,102 @@ describe('layout result merging', () => {
     expect(merged.e3).toEqual(model.layout.edgeRoutes.e3);
   });
 
+  it('keeps merge-only-missing semantics for prototype-like IDs', () => {
+    const savedNode = {
+      center: { x: 10, y: 20 },
+      size: { width: 120, height: 64 },
+    };
+    const generatedNode = {
+      center: { x: 900, y: 900 },
+      size: { width: 1, height: 1 },
+    };
+    const savedManual = { mode: 'manual' as const, waypoints: [{ x: 1, y: 2 }] };
+    const savedCurrent = {
+      mode: 'auto' as const,
+      stale: false,
+      waypoints: [{ x: 3, y: 4 }],
+    };
+    const savedStale = {
+      mode: 'auto' as const,
+      stale: true,
+      waypoints: [{ x: 5, y: 6 }],
+    };
+    const merged = mergeMissingLayout(
+      {
+        nodeGeometry: Object.fromEntries([
+          ['__proto__', savedNode],
+          ['constructor', savedNode],
+        ]),
+        regionGeometry: Object.fromEntries([
+          ['__proto__', { bounds: { x: 1, y: 2, width: 30, height: 40 } }],
+        ]),
+        edgeRoutes: Object.fromEntries([
+          ['__proto__', savedManual],
+          ['constructor', savedCurrent],
+          ['toString', savedStale],
+        ]),
+      },
+      {
+        nodeGeometry: Object.fromEntries([
+          ['__proto__', generatedNode],
+          ['prototype', generatedNode],
+        ]),
+        regionGeometry: Object.fromEntries([
+          ['__proto__', { bounds: { x: 900, y: 900, width: 1, height: 1 } }],
+          ['prototype', { bounds: { x: 5, y: 6, width: 70, height: 80 } }],
+        ]),
+        edgeRoutes: {},
+      },
+    );
+    const routes = mergeRoutedEdges(
+      Object.fromEntries([
+        ['__proto__', savedManual],
+        ['constructor', savedCurrent],
+        ['toString', savedStale],
+      ]),
+      Object.fromEntries([
+        [
+          '__proto__',
+          { mode: 'auto', stale: false, waypoints: [] },
+        ],
+        [
+          'constructor',
+          { mode: 'auto', stale: false, waypoints: [] },
+        ],
+        [
+          'toString',
+          { mode: 'auto', stale: false, waypoints: [{ x: 7, y: 8 }] },
+        ],
+        [
+          'prototype',
+          { mode: 'auto', stale: false, waypoints: [] },
+        ],
+      ]),
+    );
+
+    expect(Object.hasOwn(merged.nodeGeometry, '__proto__')).toBe(true);
+    expect(merged.nodeGeometry.__proto__).toEqual(savedNode);
+    expect(merged.nodeGeometry.prototype).toEqual(generatedNode);
+    expect(merged.regionGeometry.__proto__).toEqual({
+      bounds: { x: 1, y: 2, width: 30, height: 40 },
+    });
+    expect(merged.regionGeometry.prototype).toEqual({
+      bounds: { x: 5, y: 6, width: 70, height: 80 },
+    });
+    expect(routes.__proto__).toEqual(savedManual);
+    expect(routes.constructor).toEqual(savedCurrent);
+    expect(routes.toString).toEqual({
+      mode: 'auto',
+      stale: false,
+      waypoints: [{ x: 7, y: 8 }],
+    });
+    expect(routes.prototype).toEqual({
+      mode: 'auto',
+      stale: false,
+      waypoints: [],
+    });
+  });
+
   it('rejects late route results and applies current stale-route results by revision', () => {
     const model = createDiagram();
     const current: DiagramSnapshot = {
