@@ -1,0 +1,64 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261203T023826Z-P01-56f2158c38",
+  "event_type": "integration_result",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-03T02:38:26.259460Z",
+  "related_events": [
+    "E-20261202T114037Z-P01-bd129f9108"
+  ],
+  "change_id": "C-P01-53d6d98610",
+  "target_branch": "people/P01/layout-engine",
+  "result": "success",
+  "merge_commit": "99cb06c34e9a4ab3a14bbff419a7a2988c631b74",
+  "conflicts": [],
+  "conflict_resolution_summary": "No merge commit was needed because P01 source 5d4c2e3e877f873f4cf338bb8c244f6e97cff441 is already in the current P01 branch. No text conflict or code resolution occurred; run configured isolated validation with corrected Node PATH.",
+  "verification": {
+    "build": "pass",
+    "tests": "pass",
+    "semantic_review": "pass"
+  },
+  "summary": "P01 Layout Engine integration reviewed against canonical base f8a7b1b40975d371473d7e55d64253cd50fcad48. The exact source commit is already an ancestor; the combined proposal includes Layout Engine source, tests, documentation, and necessary collaboration records only. P02 and P03 accepted the exact source, and P02 exact-source TEST passed 93 tests. No P02/P03 feature code, App/controller, persistence, conflicts, or conflict markers were introduced. The prior integrate-finish attempt had unavailable commands only because Node was absent from process PATH; this retry runs with Node/npm available.",
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "install"
+        ],
+        "exit_code": 0,
+        "stdout": "\nadded 117 packages, and audited 118 packages in 20s\n\n21 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "build"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 build\n> tsc --noEmit && vite build\n\n\u001b[36mvite v8.4.0 \u001b[32mbuilding client environment for production...\u001b[36m\u001b[39m\ntransforming...\n✓ 36 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.46 kB │ gzip:   0.30 kB\ndist/assets/index-YIGkDl6Q.css   16.19 kB │ gzip:   2.91 kB\ndist/assets/index-D9ymBf3R.js   397.02 kB │ gzip: 125.57 kB\n\n\u001b[32m✓ built in 515ms\u001b[39m\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "test"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/USER/AppData/Local/Temp/groupctl-test-m0u_i36m/checkout\n\n\n Test Files  10 passed (10)\n      Tests  93 passed (93)\n   Start at  10:37:58\n   Duration  21.48s (environment 70%, setup 21%, transform 6%, import 1%, tests 1%, worker 1%)\n\nEnvironment  jsdom was created 10 times · 71.33s total, 70% of tracked time\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\n\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}
