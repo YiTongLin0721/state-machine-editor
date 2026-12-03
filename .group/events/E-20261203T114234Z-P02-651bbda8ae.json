@@ -1,0 +1,61 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261203T114234Z-P02-651bbda8ae",
+  "event_type": "test_result",
+  "group_id": "O",
+  "person_id": "P02",
+  "created_at": "2026-12-03T11:42:34.153011Z",
+  "related_events": [],
+  "scope": "C-P01-afadfbbf9d",
+  "commit": "6e6d7c0420ce57a208dce778f1ce00a2808febfc",
+  "commands": [
+    "[\"node\", \"scripts/run-validation.mjs\", \"install\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"build\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"test\"]"
+  ],
+  "automated_result": "pass",
+  "passed": null,
+  "failed": null,
+  "skipped": null,
+  "human_checks_required": [],
+  "summary": "Automated validation: pass",
+  "command_results": [
+    {
+      "argv": [
+        "node",
+        "scripts/run-validation.mjs",
+        "install"
+      ],
+      "exit_code": 0,
+      "stdout": "\nadded 117 packages, and audited 118 packages in 7s\n\n21 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n",
+      "stderr": "",
+      "counts": null,
+      "evidence_state": "pass"
+    },
+    {
+      "argv": [
+        "node",
+        "scripts/run-validation.mjs",
+        "build"
+      ],
+      "exit_code": 0,
+      "stdout": "\n> state-machine-editor@0.1.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.0 building client environment for production...\ntransforming...\n✓ 36 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.46 kB │ gzip:   0.30 kB\ndist/assets/index-YIGkDl6Q.css   16.19 kB │ gzip:   2.91 kB\ndist/assets/index-D9ymBf3R.js   397.02 kB │ gzip: 125.57 kB\n\n✓ built in 145ms\n",
+      "stderr": "",
+      "counts": null,
+      "evidence_state": "pass"
+    },
+    {
+      "argv": [
+        "node",
+        "scripts/run-validation.mjs",
+        "test"
+      ],
+      "exit_code": 0,
+      "stdout": "\n> state-machine-editor@0.1.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/User/AppData/Local/Temp/groupctl-test-8yyr01l9/checkout\n\n\n Test Files  14 passed (14)\n      Tests  114 passed (114)\n   Start at  19:42:30\n   Duration  2.71s (environment 73%, setup 15%, transform 7%, import 2%, tests 2%, worker 1%)\n\n",
+      "stderr": "",
+      "counts": null,
+      "evidence_state": "pass"
+    }
+  ],
+  "validation_issues": []
+}

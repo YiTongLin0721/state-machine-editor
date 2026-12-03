@@ -1,0 +1,67 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261203T121135Z-P01-0b9fd167e4",
+  "event_type": "change_published",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-03T12:11:35.283972Z",
+  "related_events": [],
+  "change_id": "C-P01-75e71c857d",
+  "branch": "people/P01/layout-engine",
+  "commit": "758e9c49753d6a6d0fe15472e287a03216d2d798",
+  "summary": "Fix prototype-like Region ID handling in canonical route invalidation in response to P02 review E-20261203T114309Z-P02-c57cbd5014 (follow-up correction).",
+  "base_commit": "3ca75b4019d4397544816a4209d43363cbd27e41",
+  "files_changed": [
+    "src/editor/transactions.ts",
+    "tests/editor-transactions.test.ts"
+  ],
+  "interface_changes": [],
+  "tests_run": [
+    "[\"node\", \"scripts/run-validation.mjs\", \"install\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"build\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"test\"]"
+  ],
+  "known_issues": [],
+  "proposed_for_integration": true,
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "install"
+        ],
+        "exit_code": 0,
+        "stdout": "\nadded 117 packages, and audited 118 packages in 34s\n\n21 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "build"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 build\n> tsc --noEmit && vite build\n\n\u001b[36mvite v8.4.0 \u001b[32mbuilding client environment for production...\u001b[36m\u001b[39m\ntransforming...\n✓ 36 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.46 kB │ gzip:   0.30 kB\ndist/assets/index-YIGkDl6Q.css   16.19 kB │ gzip:   2.91 kB\ndist/assets/index-D9ymBf3R.js   397.02 kB │ gzip: 125.57 kB\n\n\u001b[32m✓ built in 623ms\u001b[39m\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "test"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/USER/AppData/Local/Temp/groupctl-test-b7b_5r40/checkout\n\n\n Test Files  14 passed (14)\n      Tests  120 passed (120)\n   Start at  20:10:40\n   Duration  38.22s (environment 75%, setup 18%, transform 3%, tests 2%, import 2%, worker 1%)\n\nEnvironment  jsdom was created 14 times · 171.23s total, 75% of tracked time\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\n\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}

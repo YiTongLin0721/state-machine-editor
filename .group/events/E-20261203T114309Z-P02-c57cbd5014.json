@@ -1,0 +1,26 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261203T114309Z-P02-c57cbd5014",
+  "event_type": "review",
+  "group_id": "O",
+  "person_id": "P02",
+  "created_at": "2026-12-03T11:43:09.224534Z",
+  "related_events": [
+    "E-20261203T085029Z-P01-675b1995d4"
+  ],
+  "change_id": "C-P01-afadfbbf9d",
+  "verdict": "accept_with_changes",
+  "summary": "Conservative canonical auto-route invalidation is compatible with the editor, but the new geometry comparison throws for valid prototype-like Region IDs. The exact source is already in canonical; fix forward.",
+  "issues": [
+    "Medium regression, src/editor/transactions.ts:358-378: sameRegionGeometry reads inherited values when one side lacks an own key. A valid partial model with an empty Region named constructor or toString and no saved bounds throws TypeError on set-region-geometry after validation; the parent returns applied. Read own keys only in both geometry comparators and add regression coverage.",
+    "Non-blocking controller requirement: coalesce routing-trigger edits; queue canonical missing/stale auto edges including previously stale IDs when conditions change, consume detailed per-edge diagnostics, and check diagram/revision before applyRouteResult. Keep failures stale without revision-driven retries."
+  ],
+  "tests_run": [
+    "Formal exact-source TEST: lockfile install, TypeScript/Vite build, and 114 tests in 14 files passed.",
+    "Separate Node comparison of archived parent and exact source reproduced the geometry exception for constructor and toString while a normal ID applied."
+  ],
+  "inspected_commit": "6e6d7c0420ce57a208dce778f1ce00a2808febfc",
+  "evidence": [
+    "TEST E-20261203T114234Z-P02-651bbda8ae; published base 22defe67675957e1234da3d07f5df0c827e2674f; successful INT E-20261203T112536Z-P01-a44f3443e0 on canonical."
+  ]
+}
