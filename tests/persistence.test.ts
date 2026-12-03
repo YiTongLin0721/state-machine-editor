@@ -38,7 +38,7 @@ describe('JSON diagram persistence contracts', () => {
     const model = createDiagram();
     model.layout.edgeRoutes.e2 = {
       mode: 'auto',
-      waypoints: [],
+      waypoints: [{ x: 260, y: 60 }],
       stale: true,
     };
 

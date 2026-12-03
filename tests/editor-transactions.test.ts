@@ -21,6 +21,48 @@ function transaction(
 }
 
 describe('diagram edit transactions', () => {
+  const manualRoute = {
+    mode: 'manual' as const,
+    waypoints: [{ x: 405, y: 25 }],
+  };
+
+  function makeAutomaticRouteUnrelatedToNodeMove(
+    current: DiagramSnapshot,
+  ): void {
+    current.model.layout.edgeRoutes.e3 = {
+      mode: 'auto',
+      waypoints: [{ x: 240, y: 120 }],
+      stale: false,
+    };
+    current.model.layout.edgeRoutes.e5 = manualRoute;
+  }
+
+  it('invalidates an automatic route when a non-endpoint obstacle moves', () => {
+    const current = snapshot();
+    makeAutomaticRouteUnrelatedToNodeMove(current);
+
+    const result = applyDiagramTransaction(
+      current,
+      transaction(current, [
+        { type: 'move-node', nodeId: 'n2', center: { x: 190, y: 90 } },
+      ]),
+    );
+
+    expect(result.status).toBe('applied');
+    if (result.status === 'applied') {
+      expect(result.snapshot.model.layout.edgeRoutes.e3).toEqual({
+        mode: 'auto',
+        waypoints: [],
+        stale: true,
+      });
+    }
+    expect(current.model.layout.edgeRoutes.e3).toEqual({
+      mode: 'auto',
+      waypoints: [{ x: 240, y: 120 }],
+      stale: false,
+    });
+  });
+
   it('rejects stale revisions without changing the model', () => {
     const current = snapshot();
     const result = applyDiagramTransaction(current, {
@@ -33,31 +75,127 @@ describe('diagram edit transactions', () => {
     expect(current.model.view.collapsedRegionIds).toEqual([]);
   });
 
-  it('applies a transaction atomically and invalidates only incident auto routes', () => {
+  it('invalidates automatic routes globally after routing geometry changes and preserves manual routes', () => {
+    const operations: Array<{
+      name: string;
+      operation: DiagramTransaction['operations'][number];
+    }> = [
+      {
+        name: 'node move',
+        operation: { type: 'move-node', nodeId: 'n2', center: { x: 190, y: 90 } },
+      },
+      {
+        name: 'node resize',
+        operation: { type: 'resize-node', nodeId: 'n2', size: { width: 140, height: 72 } },
+      },
+      {
+        name: 'node add',
+        operation: {
+          type: 'add-node',
+          node: { id: 'n4', kind: 'state', label: 'Four' },
+          geometry: { center: { x: 600, y: 200 }, size: { width: 120, height: 64 } },
+        },
+      },
+      {
+        name: 'node delete',
+        operation: { type: 'delete-node', nodeId: 'n2' },
+      },
+      {
+        name: 'region geometry change',
+        operation: {
+          type: 'set-region-geometry',
+          regionId: 'r1',
+          geometry: { bounds: { x: 0, y: 0, width: 260, height: 150 } },
+        },
+      },
+      {
+        name: 'region membership change',
+        operation: { type: 'set-region-membership', nodeId: 'n1', regionId: 'r2' },
+      },
+    ];
+
+    for (const { name, operation } of operations) {
+      const current = snapshot();
+      makeAutomaticRouteUnrelatedToNodeMove(current);
+      const originalManualRoute = structuredClone(current.model.layout.edgeRoutes.e5);
+      const result = applyDiagramTransaction(
+        current,
+        transaction(current, [operation]),
+      );
+
+      expect(result.status, name).toBe('applied');
+      if (result.status !== 'applied') continue;
+
+      for (const edge of result.snapshot.model.graph.edges) {
+        const route = result.snapshot.model.layout.edgeRoutes[edge.id];
+        if (route?.mode === 'auto') {
+          expect(route, `${name}: ${edge.id}`).toEqual({
+            mode: 'auto',
+            waypoints: [],
+            stale: true,
+          });
+        } else if (route?.mode === 'manual') {
+          expect(route, `${name}: manual ${edge.id}`).toEqual(
+            current.model.layout.edgeRoutes[edge.id],
+          );
+        }
+      }
+      expect(result.snapshot.model.layout.edgeRoutes.e5).toEqual(
+        originalManualRoute,
+      );
+    }
+  });
+
+  it('does not invalidate routes for unchanged geometry, membership, or collapse state', () => {
     const current = snapshot();
+    makeAutomaticRouteUnrelatedToNodeMove(current);
+    const originalRoutes = structuredClone(current.model.layout.edgeRoutes);
+    const originalGeometry = structuredClone(current.model.layout.nodeGeometry);
+    const originalRegions = structuredClone(current.model.layout.regionGeometry);
     const result = applyDiagramTransaction(
       current,
       transaction(current, [
-        { type: 'move-node', nodeId: 'n2', center: { x: 190, y: 90 } },
+        { type: 'move-node', nodeId: 'n2', center: { x: 170, y: 60 } },
+        { type: 'resize-node', nodeId: 'n2', size: { width: 120, height: 64 } },
+        {
+          type: 'set-region-geometry',
+          regionId: 'r1',
+          geometry: { bounds: { x: 0, y: 0, width: 240, height: 140 } },
+        },
+        { type: 'set-region-membership', nodeId: 'n1', regionId: 'r1' },
         { type: 'set-region-collapsed', regionId: 'r1', collapsed: true },
+        { type: 'set-region-collapsed', regionId: 'r1', collapsed: false },
       ]),
     );
 
     expect(result.status).toBe('applied');
     if (result.status === 'applied') {
       expect(result.snapshot.revision).toBe(5);
-      expect(result.snapshot.model.layout.edgeRoutes.e2).toEqual({
-        mode: 'auto',
-        waypoints: [],
-        stale: true,
-      });
-      expect(result.snapshot.model.layout.edgeRoutes.e3).toEqual(
-        current.model.layout.edgeRoutes.e3,
-      );
-      expect(result.snapshot.model.view.collapsedRegionIds).toEqual(['r1']);
+      expect(result.snapshot.model.layout.edgeRoutes).toEqual(originalRoutes);
+      expect(result.snapshot.model.layout.nodeGeometry).toEqual(originalGeometry);
+      expect(result.snapshot.model.layout.regionGeometry).toEqual(originalRegions);
+      expect(result.snapshot.model.view.collapsedRegionIds).toEqual([]);
     }
     expect(current.model.layout.nodeGeometry.n2?.center).toEqual({ x: 170, y: 60 });
     expect(current.model.view.collapsedRegionIds).toEqual([]);
+  });
+
+  it('keeps canonical routes unchanged when collapsing and expanding regions', () => {
+    let current = snapshot();
+    const originalRoutes = structuredClone(current.model.layout.edgeRoutes);
+
+    for (const collapsed of [true, false]) {
+      const result = applyDiagramTransaction(
+        current,
+        transaction(current, [
+          { type: 'set-region-collapsed', regionId: 'r1', collapsed },
+        ]),
+      );
+      expect(result.status).toBe('applied');
+      if (result.status !== 'applied') return;
+      current = result.snapshot;
+      expect(current.model.layout.edgeRoutes).toEqual(originalRoutes);
+    }
   });
 
   it('deletes nodes, incident edges, routes, geometry, and memberships together', () => {
@@ -122,15 +260,17 @@ describe('diagram edit transactions', () => {
 
   it('rejects invalid multi-operation transactions without partial changes', () => {
     const current = snapshot();
+    makeAutomaticRouteUnrelatedToNodeMove(current);
+    const original = structuredClone(current.model);
     const result = applyDiagramTransaction(
       current,
       transaction(current, [
-        { type: 'set-region-collapsed', regionId: 'r1', collapsed: true },
+        { type: 'move-node', nodeId: 'n2', center: { x: 190, y: 90 } },
         { type: 'delete-edge', edgeId: 'missing' },
       ]),
     );
 
     expect(result.status).toBe('invalid');
-    expect(current.model.view.collapsedRegionIds).toEqual([]);
+    expect(current.model).toEqual(original);
   });
 });
