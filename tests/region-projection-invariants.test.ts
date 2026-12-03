@@ -95,37 +95,63 @@ describe('region projection invariants', () => {
     }
   });
 
-  it('supports three levels of nested collapsed regions', () => {
+  it('projects deepest descendant nodes into the outermost collapsed region', () => {
     const snapshot = makeSnapshot();
 
     snapshot.model.graph.regions.push({
       id: 'r3',
       label: 'Inner most',
       parentId: 'r2',
-      nodeIds: [],
+      nodeIds: ['n3'],
     });
 
     snapshot.model.layout.regionGeometry.r3 = {
       bounds: {
-        x: 120,
-        y: 30,
-        width: 60,
-        height: 50,
+        x: 280,
+        y: 20,
+        width: 100,
+        height: 100,
       },
     };
 
+    const originalModel = structuredClone(snapshot.model);
+    const originalProjection = projectDiagram(snapshot);
+
+    expect(originalProjection.ok).toBe(true);
+
     snapshot.model.view.collapsedRegionIds = ['r1', 'r2', 'r3'];
 
-    const result = projectDiagram(snapshot);
+    const collapsed = projectDiagram(snapshot);
 
-    expect(result.ok).toBe(true);
+    expect(collapsed.ok).toBe(true);
 
-    if (result.ok) {
-      const regionNodes = result.projection.nodes.filter(
+    if (collapsed.ok) {
+      const regionNodes = collapsed.projection.nodes.filter(
         (node) => node.kind === 'collapsed-region',
       );
 
-      expect(regionNodes.map((node) => node.regionId)).toEqual(['r1']);
+      expect(regionNodes).toHaveLength(1);
+      expect(regionNodes[0].regionId).toBe('r1');
+      expect(regionNodes[0].sourceNodeIds).toEqual([
+        'n1',
+        'n2',
+        'n3',
+      ]);
+
+      expect(
+        collapsed.projection.nodes.some(
+          (node) => node.id === nodeDisplayId('n3'),
+        ),
+      ).toBe(false);
     }
+
+    expect(snapshot.model.layout).toEqual(originalModel.layout);
+    expect(snapshot.model.graph).toEqual(originalModel.graph);
+
+    snapshot.model.view.collapsedRegionIds = [];
+
+    const expanded = projectDiagram(snapshot);
+
+    expect(expanded).toEqual(originalProjection);
   });
 });
