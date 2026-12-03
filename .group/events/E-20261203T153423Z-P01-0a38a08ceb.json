@@ -1,0 +1,61 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261203T153423Z-P01-0a38a08ceb",
+  "event_type": "test_result",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-03T15:34:23.004257Z",
+  "related_events": [],
+  "scope": "main",
+  "commit": "d5b3f9f7b815848540671ffdd622310ddda47ce7",
+  "commands": [
+    "[\"node\", \"scripts/run-validation.mjs\", \"install\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"build\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"test\"]"
+  ],
+  "automated_result": "pass",
+  "passed": null,
+  "failed": null,
+  "skipped": null,
+  "human_checks_required": [],
+  "summary": "Automated validation: pass",
+  "command_results": [
+    {
+      "argv": [
+        "node",
+        "scripts/run-validation.mjs",
+        "install"
+      ],
+      "exit_code": 0,
+      "stdout": "\nadded 117 packages, and audited 118 packages in 19s\n\n21 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n",
+      "stderr": "",
+      "counts": null,
+      "evidence_state": "pass"
+    },
+    {
+      "argv": [
+        "node",
+        "scripts/run-validation.mjs",
+        "build"
+      ],
+      "exit_code": 0,
+      "stdout": "\n> state-machine-editor@0.1.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.0 building client environment for production...\ntransforming...\n✓ 36 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.46 kB │ gzip:   0.30 kB\ndist/assets/index-YIGkDl6Q.css   16.19 kB │ gzip:   2.91 kB\ndist/assets/index-D9ymBf3R.js   397.02 kB │ gzip: 125.57 kB\n\n✓ built in 359ms\n",
+      "stderr": "",
+      "counts": null,
+      "evidence_state": "pass"
+    },
+    {
+      "argv": [
+        "node",
+        "scripts/run-validation.mjs",
+        "test"
+      ],
+      "exit_code": 0,
+      "stdout": "\n> state-machine-editor@0.1.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/USER/AppData/Local/Temp/groupctl-test-5ea7s27j/checkout\n\n\n Test Files  14 passed (14)\n      Tests  126 passed (126)\n   Start at  23:33:51\n   Duration  27.01s (environment 73%, setup 17%, transform 5%, tests 3%, import 2%, worker 1%)\n\nEnvironment  jsdom was created 14 times · 120.26s total, 73% of tracked time\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\n\n",
+      "stderr": "",
+      "counts": null,
+      "evidence_state": "pass"
+    }
+  ],
+  "validation_issues": []
+}

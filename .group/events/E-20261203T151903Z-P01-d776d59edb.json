@@ -1,0 +1,73 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261203T151903Z-P01-d776d59edb",
+  "event_type": "change_published",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-03T15:19:03.743448Z",
+  "related_events": [],
+  "change_id": "C-P01-1f38b91572",
+  "branch": "people/P01/layout-engine",
+  "commit": "5880e80cec5397a2c16a5afce6a797a9145ed2ee",
+  "summary": "Add Phase 5 layout quality metrics, reproducible benchmark, and crossing regression tests",
+  "base_commit": "be7bdc256d1101dfd5c5bd51ab8cd2dff876ed14",
+  "files_changed": [
+    "benchmarks/layout-quality-benchmark.ts",
+    "benchmarks/layout-quality.ts",
+    "docs/layout-engine.md",
+    "docs/layout-quality-benchmark.md",
+    "scripts/run-layout-quality-benchmark.mjs",
+    "tests/layout-quality.test.ts"
+  ],
+  "interface_changes": [],
+  "tests_run": [
+    "[\"node\", \"scripts/run-validation.mjs\", \"install\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"build\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"test\"]"
+  ],
+  "known_issues": [
+    "Benchmark results are fixture-specific; runtime varies by environment and is not a test threshold."
+  ],
+  "proposed_for_integration": true,
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "install"
+        ],
+        "exit_code": 0,
+        "stdout": "\nadded 117 packages, and audited 118 packages in 48s\n\n21 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "build"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.0 building client environment for production...\ntransforming...\n✓ 36 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.46 kB │ gzip:   0.30 kB\ndist/assets/index-YIGkDl6Q.css   16.19 kB │ gzip:   2.91 kB\ndist/assets/index-D9ymBf3R.js   397.02 kB │ gzip: 125.57 kB\n\n✓ built in 620ms\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "test"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/USER/AppData/Local/Temp/groupctl-test-0ti7d_d2/checkout\n\n\n Test Files  15 passed (15)\n      Tests  131 passed (131)\n   Start at  23:17:55\n   Duration  45.84s (environment 75%, setup 16%, transform 4%, tests 2%, import 2%, worker 1%)\n\nEnvironment  jsdom was created 15 times · 193.85s total, 75% of tracked time\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\n\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}
