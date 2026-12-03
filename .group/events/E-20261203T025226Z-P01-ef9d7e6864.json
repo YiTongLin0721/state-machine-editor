@@ -1,0 +1,64 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261203T025226Z-P01-ef9d7e6864",
+  "event_type": "integration_result",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-03T02:52:26.569105Z",
+  "related_events": [
+    "E-20261202T061704Z-P02-15ac2fd16a"
+  ],
+  "change_id": "C-P02-6d26090caf",
+  "target_branch": "people/P01/layout-engine",
+  "result": "success",
+  "merge_commit": "3fd28acdc4054ddf390e6b3972ff8a6f07afd6ab",
+  "conflicts": [],
+  "conflict_resolution_summary": "Three-way merge of P02 source 791ee3eee909452b9a6f0692439e9d5fd33b689f into the P01 branch at 171a9fa1d770d27365107cf15b16c4ab0b3371bc produced 3fd28acdc4054ddf390e6b3972ff8a6f07afd6ab. No conflicts occurred and no manual conflict resolution was needed.",
+  "verification": {
+    "build": "pass",
+    "tests": "pass",
+    "semantic_review": "pass"
+  },
+  "summary": "Reviewed the combined P01/P02 integration candidate 3fd28acdc4054ddf390e6b3972ff8a6f07afd6ab. Both approved source commits are ancestors: P01 5d4c2e3e877f873f4cf338bb8c244f6e97cff441 and P02 791ee3eee909452b9a6f0692439e9d5fd33b689f. The P02 adapter consumes the shared DiagramSnapshot and exact-revision RegionProjection; React Flow center coordinates and boundary calculations match the common geometry contract; transactions preserve diagram identity/baseRevision; node/edge editing and manual route updates use canonical IDs; current/stale Auto and collapsed proxy read-only behavior remain compatible. P01 layout source and shared model/contracts are unchanged. The merge had no conflicts, only the expected P02 editor/test/preview/member files were added, no P03 personal implementation was merged, and git diff --check plus conflict-marker scan passed. Full configured install/build/test runs now.",
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "install"
+        ],
+        "exit_code": 0,
+        "stdout": "\nadded 117 packages, and audited 118 packages in 21s\n\n21 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "build"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 build\n> tsc --noEmit && vite build\n\n\u001b[36mvite v8.4.0 \u001b[32mbuilding client environment for production...\u001b[36m\u001b[39m\ntransforming...\n✓ 36 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.46 kB │ gzip:   0.30 kB\ndist/assets/index-YIGkDl6Q.css   16.19 kB │ gzip:   2.91 kB\ndist/assets/index-D9ymBf3R.js   397.02 kB │ gzip: 125.57 kB\n\n\u001b[32m✓ built in 611ms\u001b[39m\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "test"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/USER/AppData/Local/Temp/groupctl-test-4j2b_wyc/checkout\n\n\n Test Files  14 passed (14)\n      Tests  111 passed (111)\n   Start at  10:51:44\n   Duration  35.87s (environment 74%, setup 17%, transform 4%, tests 2%, import 2%, worker 1%)\n\nEnvironment  jsdom was created 14 times · 159.02s total, 74% of tracked time\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\n\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}
