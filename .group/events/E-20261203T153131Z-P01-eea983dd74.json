@@ -1,0 +1,64 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261203T153131Z-P01-eea983dd74",
+  "event_type": "integration_result",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-03T15:31:31.102675Z",
+  "related_events": [
+    "E-20261203T140310Z-P02-8b1da15b9f"
+  ],
+  "change_id": "C-P02-5b5c7b9e74",
+  "target_branch": "people/P01/edge-path-integration",
+  "result": "success",
+  "merge_commit": "b1de9887799226548c4ab06d9ecd1450a9ce1c1c",
+  "conflicts": [],
+  "conflict_resolution_summary": "No Git conflicts. Verified exact source ancestry and tree equality and checked the two-file diff for whitespace and conflict markers.",
+  "verification": {
+    "build": "pass",
+    "tests": "pass",
+    "semantic_review": "pass"
+  },
+  "summary": "Candidate tree equals the independently accepted P02 source and differs from canonical only in edgePath and its tests. Existing adapter route ownership, read-only Region proxies, authored paths and self-loop handling are compatible; close fallback tracks provide a selectable stroke. Candidate production build passed.",
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "install"
+        ],
+        "exit_code": 0,
+        "stdout": "\nadded 117 packages, and audited 118 packages in 33s\n\n21 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "build"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.0 building client environment for production...\ntransforming...\n✓ 36 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.46 kB │ gzip:   0.30 kB\ndist/assets/index-YIGkDl6Q.css   16.19 kB │ gzip:   2.91 kB\ndist/assets/index-D9ymBf3R.js   397.02 kB │ gzip: 125.57 kB\n\n✓ built in 661ms\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "test"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/USER/AppData/Local/Temp/groupctl-test-ku7t3ojf/checkout\n\n\n Test Files  14 passed (14)\n      Tests  126 passed (126)\n   Start at  23:30:58\n   Duration  28.05s (environment 73%, setup 18%, transform 3%, tests 2%, import 2%, worker 1%)\n\nEnvironment  jsdom was created 14 times · 126.58s total, 73% of tracked time\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\n\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}
