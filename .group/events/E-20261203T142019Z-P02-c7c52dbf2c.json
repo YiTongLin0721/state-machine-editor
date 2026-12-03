@@ -1,0 +1,27 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261203T142019Z-P02-c7c52dbf2c",
+  "event_type": "review",
+  "group_id": "O",
+  "person_id": "P02",
+  "created_at": "2026-12-03T14:20:19.874829Z",
+  "related_events": [
+    "E-20261203T140026Z-P03-4af973fbd8"
+  ],
+  "change_id": "C-P03-be3aa68a54",
+  "verdict": "accept_with_changes",
+  "summary": "Reuse the controller, initial layout factory and App wiring for P02 handoff. Exact-source validation passes; correct notification ordering and coordinate autosave before production rollout, complete routing and Region UI in Stage 4, and confirm the bundled adapter delivery with P01.",
+  "issues": [
+    "Required before rollout: reentrant listeners in src/controller/diagram-controller.ts deliver revisions [2,2] to a later subscriber instead of [1,2]. Queue commit notifications in revision order.",
+    "Required before an asynchronous backend: src/App.tsx saveSequence guards UI only. Reversed completion overwrites newer persisted data; same-ID remount has the same race. Current synchronous LocalStorage setItem does not exhibit this ordering in a single JS context.",
+    "Stage 4 follow-up: App does not schedule missing/stale canonical auto routes, consume detailed per-edge diagnostics, or wire Reset Route/Region UI. Projection routing was not delivered by this diff.",
+    "Delivery decision: LocalStorage adapter and tests are added in this B-group publication; no standalone adapter publication was verified. Confirm delivery arrangement with P01 before canonical integration."
+  ],
+  "tests_run": [
+    "E-20261203T141751Z-P02-5e26d2dafe: install, TypeScript/Vite build and Vitest pass on exact source (18 files, 143 tests)."
+  ],
+  "inspected_commit": "3a2108789abc7a8daab0eb58dc7c8dd33a617bf8",
+  "evidence": [
+    "Isolated P03 source plus the two P02 fallback-fix files: build PASS, 18 files and 149 tests PASS. Four separate focused probes confirmed reentrant listener order, inverted async writes, same-ID remount race, and recovery after rejection without saving rejected transactions."
+  ]
+}
