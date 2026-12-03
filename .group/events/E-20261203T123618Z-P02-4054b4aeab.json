@@ -1,0 +1,23 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261203T123618Z-P02-4054b4aeab",
+  "event_type": "review",
+  "group_id": "O",
+  "person_id": "P02",
+  "created_at": "2026-12-03T12:36:18.950271Z",
+  "related_events": [
+    "E-20261203T121135Z-P01-0b9fd167e4"
+  ],
+  "change_id": "C-P01-75e71c857d",
+  "verdict": "accept",
+  "summary": "The first-write Region bounds regression is fixed. Geometry comparators read own keys only and Region geometry writes define own data properties without changing prototypes. Existing transaction and routing contracts are preserved.",
+  "issues": [],
+  "tests_run": [
+    "Exact-source groupctl TEST passed locked install, TypeScript/Vite build, and 120 Vitest tests in 14 files.",
+    "Independent exact-source Node checks passed for constructor, toString, hasOwnProperty, __proto__, and an ordinary Region ID: first bounds write, own data descriptor, unchanged prototype, stale revision rejection, rollback, manual route preservation, auto invalidation and unchanged geometry."
+  ],
+  "inspected_commit": "758e9c49753d6a6d0fe15472e287a03216d2d798",
+  "evidence": [
+    "TEST E-20261203T123550Z-P02-e357becf61; PUB E-20261203T121135Z-P01-0b9fd167e4; regression originally reported in E-20261203T114309Z-P02-c57cbd5014."
+  ]
+}
