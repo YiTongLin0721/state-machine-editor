@@ -209,6 +209,75 @@ describe('layout quality evaluation', () => {
     expect(metrics.collinearEdgeOverlapLength).toBeGreaterThan(0);
   });
 
+  it.each([
+    ['distinct', 0.0001, 0],
+    ['collinear', 0, 49990 * Math.SQRT2],
+  ])('classifies long %s diagonal paths regardless of edge order or direction', (_, offset, overlap) => {
+    const first = { id: 'first', source: 'A', target: 'B' };
+    const second = { id: 'second', source: 'C', target: 'D' };
+    const reverse = (edge: Edge): Edge => ({
+      ...edge, source: edge.target, target: edge.source,
+    });
+
+    for (const a of [first, reverse(first)]) {
+      for (const b of [second, reverse(second)]) {
+        for (const edges of [[a, b], [b, a]]) {
+          const fixture = qualityFixture(
+            ['A', 'B', 'C', 'D'],
+            edges,
+            {
+              A: geometry(0, 0),
+              B: geometry(100000, 100000),
+              C: geometry(50000, 50000 + offset),
+              D: geometry(150000, 150000 + offset),
+            },
+            { first: auto(), second: auto() },
+          );
+          const metrics = evaluateLayoutQuality(fixture.graph, fixture.layout);
+          expect(metrics.geometricEdgeCrossingCount).toBe(0);
+          expect(metrics.collinearEdgeOverlapLength).toBeCloseTo(overlap, 8);
+        }
+      }
+    }
+  });
+
+  it.each([
+    ['touching', 10, auto({ x: 5, y: 0 }, { x: 5, y: 0 })],
+    ['coincident', 0, auto()],
+  ])('counts a zero-length route between %s nodes once', (_, targetX, route) => {
+    const fixture = qualityFixture(
+      ['A', 'B'],
+      [{ id: 'ab', source: 'A', target: 'B' }],
+      { A: geometry(0, 0), B: geometry(targetX, 0) },
+      { ab: route },
+    );
+
+    const metrics = evaluateLayoutQuality(fixture.graph, fixture.layout);
+    expect(metrics.routingFailureCount).toBe(1);
+    expect(metrics.qualityRank[0]).toBe(1);
+    expect(metrics.totalEdgeLength).toBe(0);
+    expect(evaluateLayoutQuality(fixture.graph, fixture.layout, {
+      routingFailureEdgeIds: ['ab', 'ab'],
+    }).routingFailureCount).toBe(1);
+  });
+
+  it.each([
+    ['straight', auto()],
+    ['locally repeated', auto({ x: 10, y: 0 }, { x: 10, y: 0 })],
+  ])('keeps a positive-length %s route valid', (_, route) => {
+    const fixture = qualityFixture(
+      ['A', 'B'],
+      [{ id: 'ab', source: 'A', target: 'B' }],
+      { A: geometry(0, 0), B: geometry(20, 0) },
+      { ab: route },
+    );
+
+    const metrics = evaluateLayoutQuality(fixture.graph, fixture.layout);
+    expect(metrics.routingFailureCount).toBe(0);
+    expect(metrics.totalEdgeLength).toBe(10);
+  });
+
+
   it('excludes endpoint touches and T-junctions from proper crossings', () => {
     const fixture = qualityFixture(
       ['A', 'B', 'C', 'D'],

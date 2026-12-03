@@ -17,6 +17,7 @@ import type {
 import { countTotalCrossings } from '../src/layout/crossing-count';
 
 const EPSILON = 1e-8;
+const PARALLEL_SINE_TOLERANCE = 1e-8;
 
 export interface LayoutQualityOptions {
   readonly combinatorialCrossingCount?: number | null;
@@ -153,6 +154,10 @@ export function evaluateLayoutQuality(
       targetGeometry,
     );
     const segments = mergeCollinearSegments(points);
+    if (segments.length === 0) {
+      routingFailures.add(edge.id);
+      continue;
+    }
     edgePaths.push({ edge, points, segments });
   }
 
@@ -417,13 +422,11 @@ function intersectSegments(
   const secondVector = subtract(second.end, second.start);
   const offset = subtract(second.start, first.start);
   const denominator = cross(firstVector, secondVector);
-  const scale = Math.max(
-    1,
-    distance(first.start, first.end) * distance(second.start, second.end),
-  );
-  const tolerance = EPSILON * scale;
+  const firstLength = distance(first.start, first.end);
+  const secondLength = distance(second.start, second.end);
+  const parallelTolerance = PARALLEL_SINE_TOLERANCE * firstLength * secondLength;
 
-  if (Math.abs(denominator) > tolerance) {
+  if (Math.abs(denominator) > parallelTolerance) {
     const firstParameter = cross(offset, secondVector) / denominator;
     const secondParameter = cross(offset, firstVector) / denominator;
     if (
@@ -451,34 +454,44 @@ function intersectSegments(
     };
   }
 
-  if (Math.abs(cross(offset, firstVector)) > tolerance) {
+  // Cross products have squared length units. Scale the distance tolerance
+  // only by the length of the line defining each perpendicular distance.
+  if (
+    Math.abs(cross(offset, firstVector)) > EPSILON * firstLength ||
+    Math.abs(cross(subtract(second.end, first.start), firstVector)) >
+      EPSILON * firstLength ||
+    Math.abs(cross(offset, secondVector)) > EPSILON * secondLength ||
+    Math.abs(cross(subtract(first.end, second.start), secondVector)) >
+      EPSILON * secondLength
+  ) {
     return { kind: 'none' };
   }
-  const useX = Math.abs(firstVector.x) >= Math.abs(firstVector.y);
-  const firstStart = useX ? first.start.x : first.start.y;
-  const firstEnd = useX ? first.end.x : first.end.y;
-  const secondStart = useX ? second.start.x : second.start.y;
-  const secondEnd = useX ? second.end.x : second.end.y;
+
+  // Project onto the bisector of the aligned unit vectors so overlap length
+  // uses the same axis when either segment is reordered or reversed.
+  const alignment =
+    firstVector.x * secondVector.x + firstVector.y * secondVector.y < 0 ? -1 : 1;
+  const axisX = firstVector.x / firstLength + alignment * secondVector.x / secondLength;
+  const axisY = firstVector.y / firstLength + alignment * secondVector.y / secondLength;
+  const axisLength = Math.hypot(axisX, axisY);
+  const project = (point: Point): number => {
+    const relative = subtract(point, first.start);
+    return (relative.x * axisX + relative.y * axisY) / axisLength;
+  };
+
+  const firstEnd = project(first.end);
+  const secondStart = project(second.start);
+  const secondEnd = project(second.end);
   const overlapStart = Math.max(
-    Math.min(firstStart, firstEnd),
+    Math.min(0, firstEnd),
     Math.min(secondStart, secondEnd),
   );
   const overlapEnd = Math.min(
-    Math.max(firstStart, firstEnd),
+    Math.max(0, firstEnd),
     Math.max(secondStart, secondEnd),
   );
-  if (overlapEnd - overlapStart <= EPSILON) {
-    return { kind: 'touch' };
-  }
-  const dominantDelta = Math.abs(firstVector.x) >= Math.abs(firstVector.y)
-    ? Math.abs(firstVector.x)
-    : Math.abs(firstVector.y);
-  const dominantLength = dominantDelta === 0 ? 1 : dominantDelta;
-  const segmentLength = distance(first.start, first.end);
-  return {
-    kind: 'overlap',
-    length: ((overlapEnd - overlapStart) / dominantLength) * segmentLength,
-  };
+  const length = overlapEnd - overlapStart;
+  return length <= EPSILON ? { kind: 'touch' } : { kind: 'overlap', length };
 }
 
 function countEdgeNodeIntersections(
