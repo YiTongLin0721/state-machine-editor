@@ -1,0 +1,76 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261203T085029Z-P01-675b1995d4",
+  "event_type": "change_published",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-03T08:50:29.346024Z",
+  "related_events": [],
+  "change_id": "C-P01-afadfbbf9d",
+  "branch": "people/P01/layout-engine",
+  "commit": "6e6d7c0420ce57a208dce778f1ce00a2808febfc",
+  "summary": "Fix canonical automatic route invalidation for node and region geometry changes while preserving manual routes and collapse/restore semantics.",
+  "base_commit": "22defe67675957e1234da3d07f5df0c827e2674f",
+  "files_changed": [
+    "docs/diagram-model.md",
+    "src/editor/transactions.ts",
+    "tests/DiagramEditorEditing.test.tsx",
+    "tests/editor-transactions.test.ts",
+    "tests/persistence.test.ts"
+  ],
+  "interface_changes": [
+    "Changes shared transaction behavior: successful transactions that change routing-relevant node geometry or Region conditions stale all canonical automatic routes. No public type or function interface changes."
+  ],
+  "tests_run": [
+    "[\"node\", \"scripts/run-validation.mjs\", \"install\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"build\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"test\"]"
+  ],
+  "known_issues": [
+    "Conservative global invalidation may increase subsequent routing cost.",
+    "Transactions only mark automatic routes stale; they do not run routing. Automatic controller rerouting remains pending P02 integration.",
+    "Projection routing remains an independent display-layer concern and is outside this change."
+  ],
+  "proposed_for_integration": true,
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "install"
+        ],
+        "exit_code": 0,
+        "stdout": "\nadded 117 packages, and audited 118 packages in 42s\n\n21 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "build"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 build\n> tsc --noEmit && vite build\n\n\u001b[36mvite v8.4.0 \u001b[32mbuilding client environment for production...\u001b[36m\u001b[39m\ntransforming...\n✓ 36 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.46 kB │ gzip:   0.30 kB\ndist/assets/index-YIGkDl6Q.css   16.19 kB │ gzip:   2.91 kB\ndist/assets/index-D9ymBf3R.js   397.02 kB │ gzip: 125.57 kB\n\n\u001b[32m✓ built in 541ms\u001b[39m\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "test"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/USER/AppData/Local/Temp/groupctl-test-a0ipp6g4/checkout\n\n\n Test Files  14 passed (14)\n      Tests  114 passed (114)\n   Start at  16:49:07\n   Duration  63.46s (environment 79%, setup 15%, tests 2%, transform 2%, import 1%)\n\nEnvironment  jsdom was created 14 times · 315.34s total, 79% of tracked time\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\n\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}
