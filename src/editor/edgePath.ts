@@ -37,6 +37,35 @@ function boundary(node: DisplayNode, toward: Point): Point {
   return getNodeBoundaryPoint(kind, node.geometry, toward);
 }
 
+function closeNodeBounds(source: DisplayNode, target: DisplayNode): boolean {
+  const { center: a, size: first } = source.geometry;
+  const { center: b, size: second } = target.geometry;
+  const minimumGap = 2;
+  return Math.abs(a.x - b.x) <= first.width / 2 + second.width / 2 + minimumGap &&
+    Math.abs(a.y - b.y) <= first.height / 2 + second.height / 2 + minimumGap;
+}
+
+function closeNodeDetour(source: DisplayNode, target: DisplayNode, parallelIndex: number): EdgePath {
+  const a = source.geometry.center;
+  const b = target.geometry.center;
+  const horizontal = Math.abs(b.x - a.x) >= Math.abs(b.y - a.y);
+  const along = horizontal ? 'x' : 'y';
+  const across = horizontal ? 'y' : 'x';
+  const dimension = horizontal ? 'height' : 'width';
+  // Opposite directions use opposite sides; parallel edges get separate tracks.
+  const side = source.id < target.id ? -1 : 1;
+  const offset = 28 * (parallelIndex + 1);
+  const track = side === -1
+    ? Math.min(a[across] - source.geometry.size[dimension] / 2, b[across] - target.geometry.size[dimension] / 2) - offset
+    : Math.max(a[across] + source.geometry.size[dimension] / 2, b[across] + target.geometry.size[dimension] / 2) + offset;
+  const delta = b[along] - a[along];
+  const direction = Math.sign(delta) || side;
+  const spread = Math.abs(delta) < 24 ? 16 : 0;
+  const first = { ...a, [along]: a[along] - direction * spread, [across]: track };
+  const last = { ...b, [along]: b[along] + direction * spread, [across]: track };
+  return polyline([boundary(source, first), first, last, boundary(target, last)]);
+}
+
 export function transitionPath(source: DisplayNode, target: DisplayNode, route: DisplayEdge['route'], parallelIndex: number): EdgePath {
   let waypoints = route.mode === 'auto' && route.stale ? [] : route.waypoints;
   const sourceCenter = source.geometry.center;
@@ -61,6 +90,10 @@ export function transitionPath(source: DisplayNode, target: DisplayNode, route: 
       });
     }
     return { path: `M ${coordinates(start)} C ${coordinates(left)} ${coordinates(right)} ${coordinates(end)}`, points: [...points, end] };
+  }
+
+  if (waypoints.length === 0 && closeNodeBounds(source, target)) {
+    return closeNodeDetour(source, target, parallelIndex);
   }
 
   if (waypoints.length === 0 && parallelIndex > 0) {
