@@ -1,0 +1,58 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261203T112048Z-P01-35b8fdc7d2",
+  "event_type": "integration_result",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-03T11:20:48.362848Z",
+  "related_events": [
+    "E-20261203T085029Z-P01-675b1995d4"
+  ],
+  "change_id": "C-P01-afadfbbf9d",
+  "target_branch": "people/P01/layout-engine",
+  "result": "needs_human",
+  "merge_commit": "92f2d6ed24557fff6ee422a0e2398b2fbdabbaa9",
+  "conflicts": [],
+  "conflict_resolution_summary": "No conflicts. groupctl preview confirmed the Change source is already in the clean P01 candidate; no files were manually resolved.",
+  "verification": {
+    "build": "pass",
+    "tests": "not_available",
+    "semantic_review": "pass"
+  },
+  "summary": "Reviewed the exact P01 candidate: transaction validates atomically before global auto-route invalidation on routing-relevant node and Region changes; manual routes, collapse/restore, and revision-bound route results remain protected. Exact Change source diff is limited to the five published files; no conflicts.",
+  "validation": {
+    "automated_result": "partial",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "install"
+        ],
+        "exit_code": null,
+        "error": "[WinError 2] 系統找不到指定的檔案。",
+        "evidence_state": "partial"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "build"
+        ],
+        "exit_code": null,
+        "error": "[WinError 2] 系統找不到指定的檔案。",
+        "evidence_state": "partial"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "test"
+        ],
+        "exit_code": null,
+        "error": "[WinError 2] 系統找不到指定的檔案。",
+        "evidence_state": "partial"
+      }
+    ]
+  }
+}
