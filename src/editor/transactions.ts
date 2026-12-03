@@ -182,9 +182,12 @@ function applyOperation(
       if (regionIsHiddenOrCollapsed(model, operation.regionId)) {
         return 'Expand the region and its ancestors before editing its bounds.';
       }
-      model.layout.regionGeometry[operation.regionId] = {
-        bounds: { ...operation.geometry.bounds },
-      };
+      Object.defineProperty(model.layout.regionGeometry, operation.regionId, {
+        value: { bounds: { ...operation.geometry.bounds } },
+        enumerable: true,
+        configurable: true,
+        writable: true,
+      });
       return;
 
     case 'set-region-membership': {
@@ -309,8 +312,12 @@ function sameNodeGeometry(
 ): boolean {
   const nodeIds = new Set([...Object.keys(before), ...Object.keys(after)]);
   for (const nodeId of nodeIds) {
-    const left = before[nodeId];
-    const right = after[nodeId];
+    const left = Object.prototype.hasOwnProperty.call(before, nodeId)
+      ? before[nodeId]
+      : undefined;
+    const right = Object.prototype.hasOwnProperty.call(after, nodeId)
+      ? after[nodeId]
+      : undefined;
     if (!left || !right) {
       if (left !== right) {
         return false;
@@ -361,8 +368,12 @@ function sameRegionGeometry(
 ): boolean {
   const regionIds = new Set([...Object.keys(before), ...Object.keys(after)]);
   for (const regionId of regionIds) {
-    const left = before[regionId];
-    const right = after[regionId];
+    const left = Object.prototype.hasOwnProperty.call(before, regionId)
+      ? before[regionId]
+      : undefined;
+    const right = Object.prototype.hasOwnProperty.call(after, regionId)
+      ? after[regionId]
+      : undefined;
     if (!left || !right) {
       if (left !== right) {
         return false;
