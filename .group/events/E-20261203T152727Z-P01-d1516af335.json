@@ -1,0 +1,22 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261203T152727Z-P01-d1516af335",
+  "event_type": "review",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-03T15:27:27.751250Z",
+  "related_events": [
+    "E-20261203T140310Z-P02-8b1da15b9f"
+  ],
+  "change_id": "C-P02-5b5c7b9e74",
+  "verdict": "accept",
+  "summary": "Accept the scoped fallback-only fix. Close-node paths remain selectable and use distinct tracks for parallel and reverse edges; the adapter preserves authored waypoints and keeps proxy paths separate from canonical route data. Reviewed both changed files and their editor callers.",
+  "issues": [
+    "The previously stored non-stale preview route e1 still needs invalidation or replacement; it is outside the fallback behavior reviewed here."
+  ],
+  "tests_run": [
+    "E-20261203T152618Z-P01-be032c45cd: exact source install, production build and 126 tests pass."
+  ],
+  "inspected_commit": "d17d22a1cf2ed9b567629b79a63146ba7f1717d3",
+  "evidence": []
+}
