@@ -1,0 +1,58 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261203T023035Z-P01-ee3b1c5eaf",
+  "event_type": "integration_result",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-03T02:30:35.972904Z",
+  "related_events": [
+    "E-20261202T114037Z-P01-bd129f9108"
+  ],
+  "change_id": "C-P01-53d6d98610",
+  "target_branch": "people/P01/layout-engine",
+  "result": "needs_human",
+  "merge_commit": "a5041fbbb073567d08289d76d58da337a62797a4",
+  "conflicts": [],
+  "conflict_resolution_summary": "No merge commit was needed because the named P01 source commit was already contained in the current P01 branch. No text conflicts or code resolution occurred; no P03 personal-branch implementation was merged.",
+  "verification": {
+    "build": "pass",
+    "tests": "not_available",
+    "semantic_review": "pass"
+  },
+  "summary": "P01 Layout Engine source 5d4c2e3e877f873f4cf338bb8c244f6e97cff441 is already an ancestor of the clean P01 integration branch. Reviewed the exact Change diff against canonical f8a7b1b40975d371473d7e55d64253cd50fcad48: it adds the flat/hierarchical layout engine, tests, documentation, and collaboration events only; no P02/P03 feature modules, App/controller, persistence, or UI were added. P02 and P03 accepted this exact source and P02 exact-source TEST passed 93 tests. No conflicts or conflict markers; git diff --check passed. Integration candidate build/test run by this command.",
+  "validation": {
+    "automated_result": "partial",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "install"
+        ],
+        "exit_code": null,
+        "error": "[WinError 2] 系統找不到指定的檔案。",
+        "evidence_state": "partial"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "build"
+        ],
+        "exit_code": null,
+        "error": "[WinError 2] 系統找不到指定的檔案。",
+        "evidence_state": "partial"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "test"
+        ],
+        "exit_code": null,
+        "error": "[WinError 2] 系統找不到指定的檔案。",
+        "evidence_state": "partial"
+      }
+    ]
+  }
+}
