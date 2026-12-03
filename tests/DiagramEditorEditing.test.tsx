@@ -113,8 +113,13 @@ describe('Diagram Editor editing', () => {
     });
     expect(snapshot().model.layout.nodeGeometry.n2).toEqual(original.model.layout.nodeGeometry.n2);
     expect(snapshot().model.layout.edgeRoutes.e3).toEqual(original.model.layout.edgeRoutes.e3);
-    expect(snapshot().model.layout.edgeRoutes.e1).toEqual({ mode: 'auto', stale: true, waypoints: [] });
-    expect(snapshot().model.layout.edgeRoutes.e2).toEqual(original.model.layout.edgeRoutes.e2);
+    for (const edgeId of ['e1', 'e2', 'e4']) {
+      expect(snapshot().model.layout.edgeRoutes[edgeId]).toEqual({
+        mode: 'auto',
+        stale: true,
+        waypoints: [],
+      });
+    }
   });
 
   it('drops a stale gesture after a newer projection and the reducer rejects stale transactions', () => {

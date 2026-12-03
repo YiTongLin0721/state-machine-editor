@@ -52,9 +52,12 @@ No separate persisted port/handle model is introduced in this foundation.
 Parallel transitions always retain distinct `EdgeId`s and routes.
 
 - `AutoEdgeRoute` contains algorithm-owned interior waypoints and a `stale`
-  flag. A layout/routing pass produces a current route. Moving or resizing an
-  endpoint clears its old automatic waypoints and marks it stale for an
-  explicit routing pass.
+  flag. A layout/routing pass produces a current route. If a transaction
+  changes node geometry or Region routing conditions, all canonical automatic
+  routes are marked stale and their generated waypoints are cleared for an
+  explicit routing pass. This conservative policy includes node move, resize,
+  add/delete, Region geometry, and direct membership changes; unchanged values
+  do not invalidate routes.
 - `ManualEdgeRoute` contains user-owned interior waypoints. Moving/resizing an
   endpoint preserves those waypoints; endpoint boundary points are recalculated
   from the current node geometry.
@@ -99,13 +102,16 @@ revision, not a replacement model snapshot.
 The controller applies each transaction atomically to the latest model,
 validates the result, and increments the revision. A stale revision is rejected
 as a conflict; invalid operations return validation errors and apply nothing.
+Transactions do not run routing. Region collapse/expand changes only
+`view.collapsedRegionIds` and does not invalidate canonical routes; projected
+routes remain a display-layer concern. Restore preserves stored layout and
+route state without automatically laying out or rerouting.
 The controller's revision is runtime state and must remain monotonic while a
 diagram is replaced or restored in the same controller, so outstanding edits
 cannot accidentally match a reset revision.
 Deleting a node removes its incident edges, route entries, geometry, and direct
-region memberships in the same transaction. Moving/resizing a node preserves
-manual waypoints and marks incident automatic routes stale. Region collapse
-changes only `view.collapsedRegionIds`.
+region memberships in the same transaction. Geometry and Region changes
+preserve manual route waypoints.
 
 Collapsed proxies are read-only display objects: they are not canonical Nodes,
 cannot be dragged/resized to move their hidden members, and cannot edit a

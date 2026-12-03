@@ -50,6 +50,10 @@ export function applyDiagramTransaction(
     return { status: 'invalid', errors: validation.errors };
   }
 
+  if (routingConditionsChanged(current.model, next)) {
+    invalidateAutomaticRoutes(next);
+  }
+
   return {
     status: 'applied',
     snapshot: {
@@ -115,7 +119,6 @@ function applyOperation(
         ...geometry,
         center: { ...operation.center },
       };
-      invalidateAutomaticRoutes(model, operation.nodeId);
       return;
     }
 
@@ -131,7 +134,6 @@ function applyOperation(
         ...geometry,
         size: { ...operation.size },
       };
-      invalidateAutomaticRoutes(model, operation.nodeId);
       return;
     }
 
@@ -275,20 +277,119 @@ function regionIsHiddenOrCollapsed(
   return false;
 }
 
-function invalidateAutomaticRoutes(model: DiagramModel, nodeId: string): void {
-  const incidentEdgeIds = new Set(
-    model.graph.edges
-      .filter((edge) => edge.source === nodeId || edge.target === nodeId)
-      .map((edge) => edge.id),
+function routingConditionsChanged(
+  before: DiagramModel,
+  after: DiagramModel,
+): boolean {
+  return (
+    !sameNodeDefinitions(before.graph.nodes, after.graph.nodes) ||
+    !sameNodeGeometry(before.layout.nodeGeometry, after.layout.nodeGeometry) ||
+    !sameRegionDefinitions(before.graph.regions, after.graph.regions) ||
+    !sameRegionGeometry(
+      before.layout.regionGeometry,
+      after.layout.regionGeometry,
+    )
   );
-  for (const edgeId of incidentEdgeIds) {
-    const route = model.layout.edgeRoutes[edgeId];
+}
+
+function sameNodeDefinitions(
+  before: DiagramModel['graph']['nodes'],
+  after: DiagramModel['graph']['nodes'],
+): boolean {
+  if (before.length !== after.length) {
+    return false;
+  }
+  const afterById = new Map(after.map((node) => [node.id, node]));
+  return before.every((node) => afterById.get(node.id)?.kind === node.kind);
+}
+
+function sameNodeGeometry(
+  before: DiagramModel['layout']['nodeGeometry'],
+  after: DiagramModel['layout']['nodeGeometry'],
+): boolean {
+  const nodeIds = new Set([...Object.keys(before), ...Object.keys(after)]);
+  for (const nodeId of nodeIds) {
+    const left = before[nodeId];
+    const right = after[nodeId];
+    if (!left || !right) {
+      if (left !== right) {
+        return false;
+      }
+      continue;
+    }
+    if (
+      left.center.x !== right.center.x ||
+      left.center.y !== right.center.y ||
+      left.size.width !== right.size.width ||
+      left.size.height !== right.size.height
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function sameRegionDefinitions(
+  before: DiagramModel['graph']['regions'],
+  after: DiagramModel['graph']['regions'],
+): boolean {
+  if (before.length !== after.length) {
+    return false;
+  }
+  const afterById = new Map(after.map((region) => [region.id, region]));
+  return before.every((region) => {
+    const other = afterById.get(region.id);
+    return (
+      other !== undefined &&
+      other.parentId === region.parentId &&
+      sameStringSet(region.nodeIds, other.nodeIds)
+    );
+  });
+}
+
+function sameStringSet(before: readonly string[], after: readonly string[]): boolean {
+  const afterSet = new Set(after);
+  return (
+    new Set(before).size === afterSet.size &&
+    before.every((value) => afterSet.has(value))
+  );
+}
+
+function sameRegionGeometry(
+  before: DiagramModel['layout']['regionGeometry'],
+  after: DiagramModel['layout']['regionGeometry'],
+): boolean {
+  const regionIds = new Set([...Object.keys(before), ...Object.keys(after)]);
+  for (const regionId of regionIds) {
+    const left = before[regionId];
+    const right = after[regionId];
+    if (!left || !right) {
+      if (left !== right) {
+        return false;
+      }
+      continue;
+    }
+    if (
+      left.bounds.x !== right.bounds.x ||
+      left.bounds.y !== right.bounds.y ||
+      left.bounds.width !== right.bounds.width ||
+      left.bounds.height !== right.bounds.height
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function invalidateAutomaticRoutes(model: DiagramModel): void {
+  for (const [edgeId, route] of Object.entries(model.layout.edgeRoutes)) {
     if (route?.mode === 'auto') {
-      model.layout.edgeRoutes[edgeId] = {
-        mode: 'auto',
-        waypoints: [],
-        stale: true,
-      };
+      Object.defineProperty(model.layout.edgeRoutes, edgeId, {
+        value: { mode: 'auto', waypoints: [], stale: true },
+        enumerable: true,
+        configurable: true,
+        writable: true,
+      });
     }
   }
 }
