@@ -1,0 +1,25 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261203T155530Z-P02-818c9704c5",
+  "event_type": "review",
+  "group_id": "O",
+  "person_id": "P02",
+  "created_at": "2026-12-03T15:55:30.574517Z",
+  "related_events": [
+    "E-20261203T151903Z-P01-d776d59edb"
+  ],
+  "change_id": "C-P01-1f38b91572",
+  "verdict": "accept_with_changes",
+  "summary": "Phase 5 adds isolated, reproducible layout evaluation without changing the production layout, router, or editor. Proper crossings, endpoint contacts, shared endpoints and repeated pair intersections have explicit coverage; fix the collinearity tolerance and zero-length route accounting before using the metrics for quality ranking.",
+  "issues": [
+    "intersectSegments reuses an angular length-product tolerance to test collinearity. Two parallel diagonal routes offset by 0.0001 over length about 141420 report 141419.942 units of collinear overlap instead of 0. Use a separate perpendicular-distance tolerance.",
+    "A finite non-stale e1 whose endpoint/path points all equal (150,150) is accepted as a route of length zero with routingFailureCount=0. Count degenerate automatic transitions as routing failures or explicitly expose a separate metric, with a touching-node regression."
+  ],
+  "tests_run": [
+    "Official exact-source TEST E-20261203T155327Z-P02-3841c128bd: install, TypeScript, Vite, 15 files and 131 tests PASS."
+  ],
+  "inspected_commit": "5880e80cec5397a2c16a5afce6a797a9145ed2ee",
+  "evidence": [
+    "An isolated exact-source Vitest probe reproduced overlap=141419.94202374713 and zero-length route failure count=0. The full timed benchmark was not rerun; the fixed seed, strategy matrix, determinism checks and opt-in script were inspected."
+  ]
+}
