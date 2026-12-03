@@ -1,0 +1,64 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261203T130707Z-P01-740524d0cb",
+  "event_type": "integration_result",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-03T13:07:07.501959Z",
+  "related_events": [
+    "E-20261203T121135Z-P01-0b9fd167e4"
+  ],
+  "change_id": "C-P01-75e71c857d",
+  "target_branch": "people/P01/layout-engine",
+  "result": "success",
+  "merge_commit": "bda27ed26f32a32e5a277089774842314617b18e",
+  "conflicts": [],
+  "conflict_resolution_summary": "No functional merge conflict required resolution; the published source commit was already an ancestor of the clean P01 integration branch. Candidate diff contains only the two published source/test files plus collaboration event records.",
+  "verification": {
+    "build": "pass",
+    "tests": "pass",
+    "semantic_review": "pass"
+  },
+  "summary": "Reviewed the exact integration candidate: own-property geometry comparisons and own-data Region geometry writes support prototype-like IDs; manual routes, canonical automatic invalidation, revision-bound results, and projection separation remain intact. Candidate install, production build, and all 120 tests passed.",
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "install"
+        ],
+        "exit_code": 0,
+        "stdout": "\nadded 117 packages, and audited 118 packages in 24s\n\n21 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "build"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 build\n> tsc --noEmit && vite build\n\n\u001b[36mvite v8.4.0 \u001b[32mbuilding client environment for production...\u001b[36m\u001b[39m\ntransforming...\n✓ 36 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.46 kB │ gzip:   0.30 kB\ndist/assets/index-YIGkDl6Q.css   16.19 kB │ gzip:   2.91 kB\ndist/assets/index-D9ymBf3R.js   397.02 kB │ gzip: 125.57 kB\n\n\u001b[32m✓ built in 812ms\u001b[39m\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "test"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/USER/AppData/Local/Temp/groupctl-test-tmzxzjwl/checkout\n\n\n Test Files  14 passed (14)\n      Tests  120 passed (120)\n   Start at  21:06:24\n   Duration  34.38s (environment 74%, setup 16%, transform 4%, tests 2%, import 2%, worker 1%)\n\nEnvironment  jsdom was created 14 times · 154.67s total, 74% of tracked time\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\n\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}

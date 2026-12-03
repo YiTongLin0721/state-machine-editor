@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyDiagramTransaction } from '../src/editor/transactions';
 import type { DiagramSnapshot } from '../src/model/types';
+import { validateDiagramModel } from '../src/model/validation';
 import type { DiagramTransaction } from '../src/editor/contracts';
 import { createDiagram } from './helpers/diagram';
 
@@ -144,6 +145,61 @@ describe('diagram edit transactions', () => {
         originalManualRoute,
       );
     }
+  });
+
+  it.each([
+    'constructor',
+    'toString',
+    '__proto__',
+    'hasOwnProperty',
+    'ordinary-region',
+  ])('sets geometry and invalidates routes for Region ID "%s"', (regionId) => {
+    const current = snapshot();
+    current.model.graph.regions.push({
+      id: regionId,
+      label: 'Empty',
+      nodeIds: [],
+    });
+    delete current.model.layout.regionGeometry[regionId];
+    expect(Object.hasOwn(current.model.layout.regionGeometry, regionId)).toBe(false);
+    expect(validateDiagramModel(current.model).ok).toBe(true);
+
+    const geometry = { bounds: { x: 10, y: 20, width: 100, height: 80 } };
+    const result = applyDiagramTransaction(
+      current,
+      transaction(current, [
+        { type: 'set-region-geometry', regionId, geometry },
+      ]),
+    );
+
+    expect(result.status).toBe('applied');
+    if (result.status === 'applied') {
+      expect(Object.hasOwn(result.snapshot.model.layout.regionGeometry, regionId)).toBe(true);
+      expect(result.snapshot.model.layout.regionGeometry[regionId]).toEqual(geometry);
+      expect(result.snapshot.model.layout.edgeRoutes.e1).toEqual({
+        mode: 'auto',
+        waypoints: [],
+        stale: true,
+      });
+    }
+  });
+
+  it('rejects geometry updates for nonexistent Region IDs without changing the model', () => {
+    const current = snapshot();
+    const original = structuredClone(current.model);
+    const result = applyDiagramTransaction(
+      current,
+      transaction(current, [
+        {
+          type: 'set-region-geometry',
+          regionId: 'missing-region',
+          geometry: { bounds: { x: 10, y: 20, width: 100, height: 80 } },
+        },
+      ]),
+    );
+
+    expect(result.status).toBe('invalid');
+    expect(current.model).toEqual(original);
   });
 
   it('does not invalidate routes for unchanged geometry, membership, or collapse state', () => {
