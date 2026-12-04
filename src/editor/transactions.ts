@@ -71,8 +71,10 @@ function applyOperation(
   switch (operation.type) {
     case 'add-node':
       model.graph.nodes.push({ ...operation.node });
-      model.layout.nodeGeometry[operation.node.id] = cloneNodeGeometry(
-        operation.geometry,
+      setOwnRecordValue(
+        model.layout.nodeGeometry,
+        operation.node.id,
+        cloneNodeGeometry(operation.geometry),
       );
       return;
 
@@ -145,7 +147,11 @@ function applyOperation(
         return 'Expand the containing region before connecting to a hidden node.';
       }
       model.graph.edges.push({ ...operation.edge });
-      model.layout.edgeRoutes[operation.edge.id] = cloneRoute(operation.route);
+      setOwnRecordValue(
+        model.layout.edgeRoutes,
+        operation.edge.id,
+        cloneRoute(operation.route),
+      );
       return;
 
     case 'delete-edge':
@@ -171,7 +177,11 @@ function applyOperation(
       ) {
         return 'Expand the containing region before editing a projected edge route.';
       }
-      model.layout.edgeRoutes[operation.edgeId] = cloneRoute(operation.route);
+      setOwnRecordValue(
+        model.layout.edgeRoutes,
+        operation.edgeId,
+        cloneRoute(operation.route),
+      );
       return;
     }
 
@@ -442,6 +452,19 @@ function cloneModel(model: DiagramModel): DiagramModel {
   };
 }
 
+
+function setOwnRecordValue<T>(
+  record: Partial<Record<string, T>>,
+  id: string,
+  value: T,
+): void {
+  Object.defineProperty(record, id, {
+    value,
+    enumerable: true,
+    configurable: true,
+    writable: true,
+  });
+}
 function cloneNodeGeometry(
   geometry: NodeGeometry,
 ): NodeGeometry {
