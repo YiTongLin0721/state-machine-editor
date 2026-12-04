@@ -1,0 +1,85 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261204T070506Z-P01-50289653f1",
+  "event_type": "change_published",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-04T07:05:06.394766Z",
+  "related_events": [],
+  "change_id": "C-P01-55f46f3c32",
+  "branch": "people/P01/region-takeover",
+  "commit": "b03ba29f0082aeb0d35f5ad6d6a7dba10dd6cfd5",
+  "summary": "P01 takeover: supersede cumulative P03 C-P03-eb434544cd with verified P02 App bridge and projection-only collapsed Region routing",
+  "base_commit": "abb9da07d1de8e1519e99ed98ad6749bbb35b7ea",
+  "files_changed": [
+    "src/App.tsx",
+    "src/app/create-initial-diagram.ts",
+    "src/controller/diagram-controller.ts",
+    "src/editor/transactions.ts",
+    "src/persistence/local-storage.ts",
+    "src/region/projected-routing.ts",
+    "tests/app-persistence.test.tsx",
+    "tests/app.test.tsx",
+    "tests/create-initial-diagram.test.ts",
+    "tests/diagram-controller.test.ts",
+    "tests/local-storage.test.ts",
+    "tests/region-persistence-roundtrip.test.ts",
+    "tests/region-projection-invariants.test.ts",
+    "tests/setup.ts",
+    "tests/transaction-special-ids.test.ts"
+  ],
+  "interface_changes": [
+    "Controller returns revision-matched display projections with routed collapsed Region edges; canonical snapshots and saved manual routes retain their original ownership."
+  ],
+  "tests_run": [
+    "[\"node\", \"scripts/run-validation.mjs\", \"install\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"build\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"test\"]"
+  ],
+  "known_issues": [
+    "Preserves P03 exact source 5a0ab62c463ba1bdb9bc74017915f0f0d5455f44 and its ancestors. P02 App bridge is from E-20261204T053055Z-P02-10fe70465f and E-20261204T063115Z-P02-3e92f0564f; verified SHA-256 44223b4d86d28c957fd0273debd6e4ea3da03191e1fffc5a4366b0343e64012c and exact base/patched trees.",
+    "P02 Stage 4 still owns Region UI actions and ordered asynchronous autosave. Projected routes that the router cannot complete retain the existing stale display fallback."
+  ],
+  "proposed_for_integration": true,
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "install"
+        ],
+        "exit_code": 0,
+        "stdout": "\nadded 117 packages, and audited 118 packages in 18s\n\n21 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "build"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.0 building client environment for production...\ntransforming...\n✓ 62 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.46 kB │ gzip:   0.30 kB\ndist/assets/index-YIGkDl6Q.css   16.19 kB │ gzip:   2.91 kB\ndist/assets/index-2sKPLc11.js   475.73 kB │ gzip: 149.60 kB\n\n✓ built in 690ms\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "test"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/USER/AppData/Local/Temp/groupctl-test-6bx7d_92/checkout\n\n\n Test Files  22 passed (22)\n      Tests  180 passed (180)\n   Start at  15:03:31\n   Duration  56.31s (environment 74%, setup 17%, tests 3%, transform 3%, import 2%, worker 1%)\n\nEnvironment  jsdom was created 22 times · 210.23s total, 74% of tracked time\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\n\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}
