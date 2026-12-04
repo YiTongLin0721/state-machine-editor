@@ -1,0 +1,25 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261204T043602Z-P01-5d088a1a60",
+  "event_type": "review",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-04T04:36:02.018919Z",
+  "related_events": [
+    "E-20261204T040440Z-P03-6e81b83c3e"
+  ],
+  "change_id": "C-P03-eb434544cd",
+  "verdict": "accept_with_changes",
+  "summary": "The Controller fix preserves FIFO committed snapshot/projection delivery under reentry, cancellation tokens, exception isolation, and atomic rejection. The cumulative App still discards the dispatch result and displays only controller errors, so rejection feedback disappears. Complete the P02 App handoff before promoting the cumulative delivery.",
+  "issues": [
+    "Required: handle conflict/invalid dispatch results in the App and render the returned errors without controller broadcasts or autosaving rejected edits. Add an App-level regression and publish the compatible Stage 4 or a minimal App follow-up for combined validation.",
+    "Stage 4: the autosave subscriber reads getState rather than the delivered snapshot. saveSequence only gates UI completions. LocalStorage setItem is synchronous in one context, but serialize writes per diagram before using an asynchronous backend, including same-ID remount."
+  ],
+  "tests_run": [
+    "E-20261204T043445Z-P01-71bcaf8617: independent exact-source install and production build PASS, 21 files and 154 tests PASS."
+  ],
+  "inspected_commit": "5a0ab62c463ba1bdb9bc74017915f0f0d5455f44",
+  "evidence": [
+    "Controller tests cover FIFO revisions 1/2/3, resubscription token cancellation, thrown callbacks, and unchanged state/no broadcast on rejection. Factory fills only missing layout, restore bypasses initial layout, and persistence serializes the canonical model without projected routes."
+  ]
+}
