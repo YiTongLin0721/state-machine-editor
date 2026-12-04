@@ -1,0 +1,64 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261204T075803Z-P01-abe22afd10",
+  "event_type": "integration_result",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-04T07:58:03.434951Z",
+  "related_events": [
+    "E-20261204T074536Z-P01-36f3d34d77"
+  ],
+  "change_id": "C-P01-171426d751",
+  "target_branch": "people/P01/delivery-integration",
+  "result": "failed",
+  "merge_commit": "4f8a7b8ec9196b719f556b18d720339e75b56dd5",
+  "conflicts": [],
+  "conflict_resolution_summary": "No conflicts. Verified equality with the reviewed source tree and checked the canonical diff.",
+  "verification": {
+    "build": "pass",
+    "tests": "fail",
+    "semantic_review": "pass"
+  },
+  "summary": "Candidate tree equals exact P02-reviewed source 89e468f0b7b10892b55207fe6b4d420605b99ec2. Independent TEST E-20261204T074951Z-P02-415761c1ff and accept REV E-20261204T075122Z-P02-61d854ce7b. Verified revision-bound routing, projection-only paths, manual route and persistence isolation, and the manual main-only Pages workflow. Exact candidate build passed.",
+  "validation": {
+    "automated_result": "fail",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "install"
+        ],
+        "exit_code": 0,
+        "stdout": "\nadded 117 packages, and audited 118 packages in 37s\n\n21 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "build"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.0 building client environment for production...\ntransforming...\n✓ 66 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.46 kB │ gzip:   0.30 kB\ndist/assets/index-YIGkDl6Q.css   16.19 kB │ gzip:   2.91 kB\ndist/assets/index-0S0T_OeY.js   485.23 kB │ gzip: 152.34 kB\n\n✓ built in 584ms\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "test"
+        ],
+        "exit_code": 1,
+        "stdout": "\n> state-machine-editor@0.1.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/USER/AppData/Local/Temp/groupctl-test-avsjfvf_/checkout\n\n ❯ tests/DiagramEditor.test.tsx (2 tests | 1 failed) 7789ms\n   ❯ controlled Diagram Editor (2)\n     × renders actual React Flow nodes and edges, then replaces them with the supplied projection 6478ms\n\n Test Files  1 failed | 25 passed (26)\n      Tests  1 failed | 201 passed (202)\n   Start at  15:56:39\n   Duration  78.17s (environment 68%, setup 22%, tests 4%, transform 3%, import 2%, worker 1%)\n\nEnvironment  jsdom was created 26 times · 310.01s total, 68% of tracked time\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\n\n",
+        "stderr": "\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  tests/DiagramEditor.test.tsx > controlled Diagram Editor > renders actual React Flow nodes and edges, then replaces them with the supplied projection\nTestTimeoutError: Test timed out in 5000ms.\nIf this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".\n ❯ tests/DiagramEditor.test.tsx:10:3\n      8|\n      9| describe('controlled Diagram Editor', () => {\n     10|   it('renders actual React Flow nodes and edges, then replaces them wi…\n       |   ^\n     11|     const model = createDiagram();\n     12|     const snapshot = { diagramId: model.id, revision: 1, model };\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n",
+        "counts": null,
+        "evidence_state": "fail"
+      }
+    ]
+  }
+}

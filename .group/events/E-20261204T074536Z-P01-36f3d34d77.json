@@ -1,0 +1,97 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261204T074536Z-P01-36f3d34d77",
+  "event_type": "change_published",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-04T07:45:36.666480Z",
+  "related_events": [],
+  "change_id": "C-P01-171426d751",
+  "branch": "people/P01/final-stage4",
+  "commit": "89e468f0b7b10892b55207fe6b4d420605b99ec2",
+  "summary": "Supersede C-P01-67c46f5350 with unchanged Stage 4 application and a manual main-only GitHub Pages workflow",
+  "base_commit": "abb9da07d1de8e1519e99ed98ad6749bbb35b7ea",
+  "files_changed": [
+    ".github/workflows/pages.yml",
+    "src/App.tsx",
+    "src/app/automatic-routing.ts",
+    "src/app/create-initial-diagram.ts",
+    "src/app/persistence-queue.ts",
+    "src/controller/diagram-controller.ts",
+    "src/editor/DiagramEditor.tsx",
+    "src/editor/RegionOverlay.tsx",
+    "src/editor/edgePath.ts",
+    "src/editor/flowAdapter.ts",
+    "src/editor/transactions.ts",
+    "src/persistence/local-storage.ts",
+    "src/region/projected-routing.ts",
+    "tests/DiagramEditorEditing.test.tsx",
+    "tests/app-autosave.test.tsx",
+    "tests/app-persistence.test.tsx",
+    "tests/app-region.test.tsx",
+    "tests/app-routing.test.tsx",
+    "tests/app.test.tsx",
+    "tests/automatic-routing.test.ts",
+    "tests/create-initial-diagram.test.ts",
+    "tests/diagram-controller.test.ts",
+    "tests/edgePath.test.ts",
+    "tests/local-storage.test.ts",
+    "tests/region-persistence-roundtrip.test.ts",
+    "tests/region-projection-invariants.test.ts",
+    "tests/setup.ts",
+    "tests/transaction-special-ids.test.ts"
+  ],
+  "interface_changes": [
+    "Adds a manual GitHub Pages artifact build and deployment, restricted to canonical main; no application API or behavior changes."
+  ],
+  "tests_run": [
+    "[\"node\", \"scripts/run-validation.mjs\", \"install\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"build\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"test\"]"
+  ],
+  "known_issues": [
+    "Stage 4 application code is unchanged from 8b9ef261357473501c70b050db07520c7c3cf19a. Pages source and repository eligibility must be verified before dispatch. Deployment is not automatic."
+  ],
+  "proposed_for_integration": true,
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "install"
+        ],
+        "exit_code": 0,
+        "stdout": "\nadded 117 packages, and audited 118 packages in 55s\n\n21 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "build"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.0 building client environment for production...\ntransforming...\n✓ 66 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.46 kB │ gzip:   0.30 kB\ndist/assets/index-YIGkDl6Q.css   16.19 kB │ gzip:   2.91 kB\ndist/assets/index-0S0T_OeY.js   485.23 kB │ gzip: 152.34 kB\n\n✓ built in 733ms\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "test"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/USER/AppData/Local/Temp/groupctl-test-leol27bb/checkout\n\n\n Test Files  26 passed (26)\n      Tests  202 passed (202)\n   Start at  15:43:48\n   Duration  93.34s (environment 76%, setup 17%, tests 3%, transform 2%, import 1%, worker 1%)\n\nEnvironment  jsdom was created 26 times · 436.66s total, 76% of tracked time\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\n\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}
