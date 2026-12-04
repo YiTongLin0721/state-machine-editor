@@ -3,6 +3,7 @@
 React, TypeScript, Vite, and React Flow foundation for Group O's state machine
 diagram editor. The shared model and module interfaces are drafts pending review
 by P01, P02, and P03; see [docs/diagram-model.md](docs/diagram-model.md).
+Diagram : https://yitonglin0721.github.io/state-machine-editor/
 
 ## Requirements
 
