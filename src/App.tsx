@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+﻿import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AutomaticRouting, pendingEdges, type RoutingStatus } from './app/automatic-routing';
 import { PersistenceQueue } from './app/persistence-queue';
 import { createInitialDiagram } from './app/create-initial-diagram';
@@ -121,7 +121,7 @@ function EditorApplication({
 
   const routing = useRef<AutomaticRouting | null>(null);
   const [routingStatus, setRoutingStatus] = useState<RoutingStatus>({ kind: 'idle' });
-  useEffect(() => {
+  useLayoutEffect(() => {
     const coordinator = new AutomaticRouting(controller, setRoutingStatus);
     routing.current = coordinator;
     return () => {
@@ -139,7 +139,7 @@ function EditorApplication({
     ? save.status
     : { kind: 'unsaved' };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     let active = true;
     let previousSnapshot = controller.getState().snapshot;
 

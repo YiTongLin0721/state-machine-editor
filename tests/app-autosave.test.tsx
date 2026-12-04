@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, useEffect } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import App from '../src/App';
@@ -12,6 +12,7 @@ const disk = vi.hoisted(() => {
     json: null as string | null,
     writes: [] as { json: string; finish(): void; fail(): void }[],
     throwNext: false,
+    editOnMount: false,
   };
   return {
     store,
@@ -54,18 +55,30 @@ vi.mock('../src/app/create-initial-diagram', async (importOriginal) => {
 });
 
 vi.mock('../src/editor/DiagramEditor', () => ({
-  DiagramEditor: ({ snapshot, onTransaction }: DiagramEditorProps) => (
-    <>
-      <div data-testid="restored-model">{JSON.stringify(snapshot.model)}</div>
-      {[80, 81, 82].map((x) => (
-        <button key={x} onClick={() => onTransaction({
-          diagramId: snapshot.diagramId,
-          baseRevision: snapshot.revision,
-          operations: [{ type: 'move-node', nodeId: 'n1', center: { x, y: 60 } }],
-        })}>Move {x}</button>
-      ))}
-    </>
-  ),
+  DiagramEditor: ({ snapshot, onTransaction }: DiagramEditorProps) => {
+    useEffect(() => {
+      if (!disk.store.editOnMount) return;
+      disk.store.editOnMount = false;
+      onTransaction({
+        diagramId: snapshot.diagramId,
+        baseRevision: snapshot.revision,
+        operations: [{ type: 'move-node', nodeId: 'n1', center: { x: 80, y: 60 } }],
+      });
+    }, [snapshot, onTransaction]);
+
+    return (
+      <>
+        <div data-testid="restored-model">{JSON.stringify(snapshot.model)}</div>
+        {[80, 81, 82].map((x) => (
+          <button key={x} onClick={() => onTransaction({
+            diagramId: snapshot.diagramId,
+            baseRevision: snapshot.revision,
+            operations: [{ type: 'move-node', nodeId: 'n1', center: { x, y: 60 } }],
+          })}>Move {x}</button>
+        ))}
+      </>
+    );
+  },
 }));
 
 import { createInitialDiagram } from '../src/app/create-initial-diagram';
@@ -75,6 +88,7 @@ beforeEach(() => {
   disk.store.json = JSON.stringify(createDiagram());
   disk.store.writes = [];
   disk.store.throwNext = false;
+  disk.store.editOnMount = false;
 });
 
 const flush = () => act(async () => {});
@@ -83,6 +97,16 @@ const finish = (index: number, method: 'finish' | 'fail' = 'finish') =>
   act(async () => disk.store.writes[index]![method]());
 const status = () => screen.getByRole('status');
 const xIn = (json: string) => JSON.parse(json).layout.nodeGeometry.n1.center.x;
+
+it('saves the first edit when a mounted editor sends a transaction immediately', async () => {
+  disk.store.editOnMount = true;
+  render(<App />);
+  await screen.findByText('Saving...');
+  expect(disk.store.writes.map(({ json }) => xIn(json))).toEqual([80]);
+  await finish(0);
+  expect(xIn(disk.store.json!)).toBe(80);
+  expect(status()).toHaveTextContent('Saved');
+});
 
 it('starts each write only after the previous one settles and saves x=81', async () => {
   render(<App />);
