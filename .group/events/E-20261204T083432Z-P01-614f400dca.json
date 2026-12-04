@@ -1,0 +1,25 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261204T083432Z-P01-614f400dca",
+  "event_type": "final_candidate",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-04T08:34:32.998183Z",
+  "related_events": [
+    "E-20261204T083355Z-P01-5f1c09567d"
+  ],
+  "canonical_commit": "67036fc08588fa96b8da6c931ec64ac8d95fdf4e",
+  "candidate_report_path": ".group/final/candidate.md",
+  "test_evidence": [
+    "E-20261204T083355Z-P01-5f1c09567d"
+  ],
+  "known_issues": [
+    "Some fixed touching or nested paths can exceed router constraints; the editor retains selectable fallback routes and canonical retry diagnostics.",
+    "Restore requires complete saved layout. The autosave queue coordinates within a single runtime, not across tabs or devices.",
+    "Only a manual main-only Pages workflow is included; hosted deployment and its URL will be verified after FINAL confirmation."
+  ],
+  "report_sha256": "b48bb396c5fc47985a08a83eadf2143aa44cab6732d1af65b0037bb106a250e9",
+  "dispositions": {},
+  "human_evidence": [],
+  "evidence_mode": "real"
+}
