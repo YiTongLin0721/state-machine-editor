@@ -1,0 +1,61 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261203T180721Z-P03-f67b1ae960",
+  "event_type": "test_result",
+  "group_id": "O",
+  "person_id": "P03",
+  "created_at": "2026-12-03T18:07:21.837246Z",
+  "related_events": [],
+  "scope": "C-P01-c5d91c4aba",
+  "commit": "1a431e8d505ce0b76646a3cfc5d5f6c105500e37",
+  "commands": [
+    "[\"node\", \"scripts/run-validation.mjs\", \"install\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"build\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"test\"]"
+  ],
+  "automated_result": "pass",
+  "passed": null,
+  "failed": null,
+  "skipped": null,
+  "human_checks_required": [],
+  "summary": "Automated validation: pass",
+  "command_results": [
+    {
+      "argv": [
+        "node",
+        "scripts/run-validation.mjs",
+        "install"
+      ],
+      "exit_code": 0,
+      "stdout": "\nadded 117 packages, and audited 118 packages in 3s\n\n21 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n",
+      "stderr": "",
+      "counts": null,
+      "evidence_state": "pass"
+    },
+    {
+      "argv": [
+        "node",
+        "scripts/run-validation.mjs",
+        "build"
+      ],
+      "exit_code": 0,
+      "stdout": "\n> state-machine-editor@0.1.0 build\n> tsc --noEmit && vite build\n\n\u001b[36mvite v8.4.0 \u001b[32mbuilding client environment for production...\u001b[36m\u001b[39m\ntransforming...\n✓ 36 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.46 kB │ gzip:   0.30 kB\ndist/assets/index-YIGkDl6Q.css   16.19 kB │ gzip:   2.91 kB\ndist/assets/index-D9ymBf3R.js   397.02 kB │ gzip: 125.57 kB\n\n\u001b[32m✓ built in 184ms\u001b[39m\n",
+      "stderr": "",
+      "counts": null,
+      "evidence_state": "pass"
+    },
+    {
+      "argv": [
+        "node",
+        "scripts/run-validation.mjs",
+        "test"
+      ],
+      "exit_code": 0,
+      "stdout": "\n> state-machine-editor@0.1.0 test\n> vitest run\n\n\n\u001b[1m\u001b[30m\u001b[46m RUN \u001b[49m\u001b[39m\u001b[22m \u001b[36mv5.1.2 \u001b[39m\u001b[90mC:/Users/User/AppData/Local/Temp/groupctl-test-nj1b6fr1/checkout\u001b[39m\n\n \u001b[32m✓\u001b[39m tests/layout-algorithm.test.ts \u001b[2m(\u001b[22m\u001b[2m11 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 11\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m tests/layout.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 6\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m tests/region-projection.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 9\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m tests/editor-transactions.test.ts \u001b[2m(\u001b[22m\u001b[2m15 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 17\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m tests/flowAdapter.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 12\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m tests/edgePath.test.ts \u001b[2m(\u001b[22m\u001b[2m10 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 18\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m tests/layout-crossing-reduction.test.ts \u001b[2m(\u001b[22m\u001b[2m20 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 19\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m tests/layout-hierarchical.test.ts \u001b[2m(\u001b[22m\u001b[2m17 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 49\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m tests/layout-coordinate-routing.test.ts \u001b[2m(\u001b[22m\u001b[2m20 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 53\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m tests/layout-quality.test.ts \u001b[2m(\u001b[22m\u001b[2m17 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 33\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m tests/DiagramEditorEditing.test.tsx \u001b[2m(\u001b[22m\u001b[2m8 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 234\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m tests/persistence.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 6\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m tests/model.test.ts \u001b[2m(\u001b[22m\u001b[2m4 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 5\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m tests/app.test.tsx \u001b[2m(\u001b[22m\u001b[2m1 test\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 89\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m tests/DiagramEditor.test.tsx \u001b[2m(\u001b[22m\u001b[2m2 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 165\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m15 passed\u001b[39m\u001b[22m\u001b[90m (15)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m143 passed\u001b[39m\u001b[22m\u001b[90m (143)\u001b[39m\n\u001b[2m   Start at \u001b[22m 02:07:16\n\u001b[2m   Duration \u001b[22m 3.83s\u001b[2m (environment 66%, setup 15%, transform 14%, tests 3%, import 2%, worker 1%)\u001b[22m\n\n\u001b[2mEnvironment \u001b[22m \u001b[33mjsdom was created 15 times\u001b[39m\u001b[2m · 17.47s total, 66% of tracked time\u001b[22m\n\u001b[2m            \u001b[22m \u001b[2mcreate it once per worker with \u001b[22m\u001b[33mpool: 'vmThreads'\u001b[39m\u001b[2m (keeps per-file isolation) or \u001b[22m\u001b[33misolate: false\u001b[39m\u001b[2m (shares it across files)\u001b[22m\n\u001b[2m            \u001b[22m \u001b[2mlearn more: https://vitest.dev/guide/improving-performance#test-environments\u001b[22m\n\n",
+      "stderr": "",
+      "counts": null,
+      "evidence_state": "pass"
+    }
+  ],
+  "validation_issues": []
+}
