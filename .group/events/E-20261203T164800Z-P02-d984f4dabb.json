@@ -1,0 +1,26 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261203T164800Z-P02-d984f4dabb",
+  "event_type": "review",
+  "group_id": "O",
+  "person_id": "P02",
+  "created_at": "2026-12-03T16:48:00.146503Z",
+  "related_events": [
+    "E-20261203T160027Z-P03-f18df83ca6"
+  ],
+  "change_id": "C-P03-1c53dc4d86",
+  "verdict": "accept_with_changes",
+  "summary": "The exact tip strengthens logical three-level projection tests; the cumulative lineage adds own-property writes for special IDs and persistence/projection regressions without changing the public interfaces. The cumulative Controller retains the reproducible reentrant listener defect. Integrate the cumulative P03 baseline only with a tracked Listener fix-forward before P02 Stage 4 rollout, preserve the canonical P02 fallback by ancestry, and keep Projection Routing as a separate dependency.",
+  "issues": [
+    "Required before Stage 4 rollout: Controller live Set dispatches the current mutable state to every subscriber. A later listener receives [2,2] rather than [1,2]. P03 fix-forward should preserve FIFO captured Snapshot/Projection, cancellation semantics, and exception isolation. If rejection stops emitting state, coordinate the P02 App transaction-result feedback.",
+    "Three-level fixture tests parent IDs and outermost proxy correctly; r3 bounds (x=280..380) are outside r2 (x=100..230), so it does not establish geometric containment. Additional nested geometry and intermediate expansion coverage is optional; projection-only routes remain stale fallback.",
+    "Inherited App saveSequence guards UI completion only. Current synchronous LocalStorage is compatible; P02 ordered autosave is required before using a genuinely asynchronous backend."
+  ],
+  "tests_run": [
+    "P02 official exact-source TEST E-20261203T164640Z-P02-168539aa39: locked install, TypeScript/Vite Build and Vitest 21 files / 151 tests PASS."
+  ],
+  "inspected_commit": "cfa6cdd35679c8fbdc593c9347db782909974ed9",
+  "evidence": [
+    "Separate disposable checkout: same follower reproduction reports [2,2] on cfa6cdd and [1,2] with the two-file Stage 4.2 patch from E-20261203T163929Z-P02-46fc24da6b; patched focused suite 2 files / 11 tests PASS. Exact source does not contain P02 fallback d17d22a or a production Projection Routing implementation."
+  ]
+}
