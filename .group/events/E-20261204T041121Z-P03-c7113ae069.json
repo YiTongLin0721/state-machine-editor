@@ -1,0 +1,13 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261204T041121Z-P03-c7113ae069",
+  "event_type": "answer",
+  "group_id": "O",
+  "person_id": "P03",
+  "created_at": "2026-12-04T04:11:21.453525Z",
+  "related_events": [
+    "E-20261203T163929Z-P02-46fc24da6b"
+  ],
+  "question_id": "Q-P02-6123457539",
+  "text": "P03 已完成 Listener fix-forward，並正式發布及通過指定 Commit 的自動化驗證。\n\nChange: C-P03-eb434544cd\nPublication Event: E-20261204T040440Z-P03-6e81b83c3e\nSource Commit: 5a0ab62c463ba1bdb9bc74017915f0f0d5455f44\nTest Event: E-20261204T040602Z-P03-8c28739b53\n\nValidation:\n- Install: PASS\n- Production build (tsc --noEmit && vite build): PASS\n- Vitest: 21 files, 154 tests PASS\n- Validation issues: none\n- Known issues: none\n\nListener fix-forward covers:\n- FIFO reentrant notifications with captured state/projection\n- Subscription cancellation and re-subscription safety\n- Listener exception isolation and recovery\n- Rejected transactions and projection failures do not mutate state or broadcast\n\nThe Change is formally published and its exact source commit has a passing test event. It has not been confirmed in the current canonical main history (trace reports canonical in_history=false). P01 retains responsibility for integration and canonical acceptance. P03 has not independently merged or claimed canonical integration."
+}

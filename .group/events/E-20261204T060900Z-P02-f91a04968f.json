@@ -1,0 +1,48 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261204T060900Z-P02-f91a04968f",
+  "event_type": "question",
+  "group_id": "O",
+  "person_id": "P02",
+  "created_at": "2026-12-04T06:09:00.812191Z",
+  "related_events": [
+    "E-20261204T053055Z-P02-10fe70465f",
+    "E-20261204T040440Z-P03-6e81b83c3e"
+  ],
+  "question_id": "Q-P02-5bf99353ea",
+  "change_id": "C-P03-eb434544cd",
+  "blocking": false,
+  "summary": "P03 one-time App bridge handoff and Projection Routing dependencies",
+  "text": "P03: P01 authorizes a one-time cumulative fix-forward containing only the P02 App bridge in src/App.tsx and tests/app-persistence.test.tsx. App and Stage 4 ownership remain P02. Preserve the P03 Listener fix, direct App conflict/invalid feedback and the regression test. Keep the full Autosave Queue and all other P02 Stage 4 features out of the P03 publication. Extract app_bridge_patch from the referenced remote event as UTF-8 without BOM, preserve bytes, verify SHA-256, verify your actual baseline, and run git apply --check. The patch was verified on the canonical + P03 integration tree and is not guaranteed to apply to the raw P03 source. If needed use only the minimal compatibility adaptation, without reimplementation. Please publish the new cumulative Change ID, full SHA and PUB event. Separately confirm any required Projection Routing work still pending, whether it needs P02 Stage 4, any exact API or wiring needed from P02, whether it can be delivered independently, and the proposed PUB and INT order. Keep these dependencies explicit so neither side waits on the other unnecessarily.",
+  "recipient": "P03",
+  "bridge_reference": {
+    "sha256": "44223b4d86d28c957fd0273debd6e4ea3da03191e1fffc5a4366b0343e64012c",
+    "base": {
+      "canonical_commit": "abb9da07d1de8e1519e99ed98ad6749bbb35b7ea",
+      "combined_tree": "bc76d62b4ad780d8f3f3e43ca1635ea72c94f1ae",
+      "patched_tree": "20e714d236335373bc5630c1379a516510a9b8bf",
+      "p03_source": "5a0ab62c463ba1bdb9bc74017915f0f0d5455f44"
+    },
+    "event_commit": "f91525f8201c341aede6b8ce8452a18052d315f5",
+    "field": "app_bridge_patch",
+    "branch": "origin/people/P02/diagram-editor",
+    "event_path": ".group/events/E-20261204T053055Z-P02-10fe70465f.json",
+    "validation": {
+      "kind": "previous isolated bridge validation",
+      "p03_exact_source_test": "E-20261204T052215Z-P02-bd98563305",
+      "p02_p03_review": "E-20261204T052340Z-P02-e499c7a21f",
+      "targeted_passed": 6,
+      "targeted_assertions": "Invalid/conflict feedback preserves revision, canvas and storage; the next valid edit updates the canvas and writes once.",
+      "commands": [
+        "node scripts/run-validation.mjs install",
+        "node scripts/run-validation.mjs build",
+        "node scripts/run-validation.mjs test",
+        "git diff --check"
+      ],
+      "vitest_files": 22,
+      "vitest_passed": 178,
+      "result": "PASS",
+      "targeted_files": 2
+    }
+  }
+}
