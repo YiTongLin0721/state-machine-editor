@@ -1,0 +1,64 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261204T080128Z-P01-4d5ad49699",
+  "event_type": "integration_result",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-04T08:01:28.323299Z",
+  "related_events": [
+    "E-20261204T074536Z-P01-36f3d34d77"
+  ],
+  "change_id": "C-P01-171426d751",
+  "target_branch": "people/P01/delivery-integration",
+  "result": "success",
+  "merge_commit": "015019c587b88c10a26da3fecb136a062933affc",
+  "conflicts": [],
+  "conflict_resolution_summary": "No code modifications or merge conflicts; first attempt retained as immutable evidence. Only collaboration events were added to the tested application tree.",
+  "verification": {
+    "build": "pass",
+    "tests": "pass",
+    "semantic_review": "pass"
+  },
+  "summary": "Retry after E-20261204T075803Z-P01-abe22afd10 reported only the synchronous React Flow test timeout. The targeted test passes with VITEST_MAX_WORKERS=2. The isolated suite is unchanged and uses the same 5-second limit, with two workers to reduce machine contention. Application and workflow match the exact independent accept source 89e468f0b7b10892b55207fe6b4d420605b99ec2.",
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "install"
+        ],
+        "exit_code": 0,
+        "stdout": "\nadded 117 packages, and audited 118 packages in 24s\n\n21 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "build"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.0 building client environment for production...\ntransforming...\n✓ 66 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.46 kB │ gzip:   0.30 kB\ndist/assets/index-YIGkDl6Q.css   16.19 kB │ gzip:   2.91 kB\ndist/assets/index-0S0T_OeY.js   485.23 kB │ gzip: 152.34 kB\n\n✓ built in 504ms\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "test"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/USER/AppData/Local/Temp/groupctl-test-rftygqrm/checkout\n\n\n Test Files  26 passed (26)\n      Tests  202 passed (202)\n   Start at  16:00:22\n   Duration  61.76s (environment 71%, setup 19%, tests 4%, transform 3%, import 2%)\n\nEnvironment  jsdom was created 26 times · 80.20s total, 71% of tracked time\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\n\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}
