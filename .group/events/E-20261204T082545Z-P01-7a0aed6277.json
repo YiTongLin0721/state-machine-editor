@@ -1,0 +1,22 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261204T082545Z-P01-7a0aed6277",
+  "event_type": "review",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-04T08:25:45.703672Z",
+  "related_events": [
+    "E-20261204T081541Z-P01-2d20803091"
+  ],
+  "change_id": "C-P01-a8b8c3bfbc",
+  "verdict": "accept",
+  "summary": "P01 AUTHOR SELF-REVIEW, explicitly authorized by the integration lead and not independent. Inspected both changed files. Register routing and autosave in layout effects before first editor interaction; initialization, cancellation and FIFO queue behavior are preserved. The mount-time edit regression reproduces the lost write on the parent and passes on this source.",
+  "issues": [],
+  "tests_run": [
+    "E-20261204T082449Z-P01-8ca3880f5b exact source, full install/build/Vitest"
+  ],
+  "inspected_commit": "c3af43c56069fcf68bc90c42a55afd8171d5f0fe",
+  "evidence": [
+    "Published source and the two-file diff inspected. 19 focused tests, previous production browser 20/20, and locked full validation support acceptance. Prior P02 independent accept applies to the already integrated Stage 4 baseline only."
+  ]
+}
