@@ -23,7 +23,12 @@ export type DiagramControllerListener = (
 
 export class DiagramController {
   private state: DiagramControllerState;
-  private readonly listeners = new Set<DiagramControllerListener>();
+  private readonly listeners = new Map<DiagramControllerListener, object>();
+  private readonly notifications: {
+    state: DiagramControllerState;
+    subscribers: [DiagramControllerListener, object][];
+  }[] = [];
+  private notifying = false;
 
   constructor(snapshot: DiagramSnapshot) {
     const result = projectDiagram(snapshot);
@@ -48,10 +53,13 @@ export class DiagramController {
   subscribe = (
     listener: DiagramControllerListener,
   ): (() => void) => {
-    this.listeners.add(listener);
+    const subscription = this.listeners.get(listener) ?? {};
+    this.listeners.set(listener, subscription);
 
     return () => {
-      this.listeners.delete(listener);
+      if (this.listeners.get(listener) === subscription) {
+        this.listeners.delete(listener);
+      }
     };
   };
 
@@ -64,16 +72,6 @@ export class DiagramController {
     );
 
     if (result.status !== 'applied') {
-      this.updateState({
-        ...this.state,
-        errors:
-          result.status === 'invalid'
-            ? result.errors
-            : [
-                `Revision conflict. Current revision: ${result.currentRevision}.`,
-              ],
-      });
-
       return result;
     }
 
@@ -84,11 +82,6 @@ export class DiagramController {
         'Transaction was rejected because the resulting diagram projection is invalid.',
         ...projectionResult.errors,
       ];
-
-      this.updateState({
-        ...this.state,
-        errors,
-      });
 
       return {
         status: 'invalid',
@@ -119,8 +112,29 @@ export class DiagramController {
   private updateState(next: DiagramControllerState): void {
     this.state = next;
 
-    for (const listener of this.listeners) {
-      listener(this.state);
+    // Capture the audience at commit time. A cancelled subscription is
+    // skipped even if its callback has since subscribed again.
+    this.notifications.push({ state: next, subscribers: [...this.listeners] });
+    if (this.notifying) {
+      return;
+    }
+
+    this.notifying = true;
+    try {
+      for (const { state, subscribers } of this.notifications) {
+        for (const [listener, subscription] of subscribers) {
+          if (this.listeners.get(listener) === subscription) {
+            try {
+              listener(state);
+            } catch (error) {
+              console.error('Diagram controller listener failed.', error);
+            }
+          }
+        }
+      }
+    } finally {
+      this.notifications.length = 0;
+      this.notifying = false;
     }
   }
 }
