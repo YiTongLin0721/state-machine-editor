@@ -41,6 +41,38 @@ describe('editable transition paths', () => {
     expect(route.waypoints).toEqual([]);
   });
 
+  it('shows an automatic route hidden inside a touching endpoint without changing saved data', () => {
+    const model = createDiagram();
+    model.layout.nodeGeometry.n1 = { center: { x: 100, y: 150 }, size: { width: 100, height: 56 } };
+    model.layout.nodeGeometry.n2 = { center: { x: 200, y: 150 }, size: { width: 100, height: 56 } };
+    model.graph.edges.push({ id: 'reverse', source: 'n2', target: 'n1' });
+    const waypoints = [{ x: 150, y: 160 }, { x: 163, y: 160 }, { x: 163, y: 150 }];
+    model.layout.edgeRoutes.reverse = { mode: 'auto', stale: false, waypoints };
+    model.layout.edgeRoutes.e1 = { mode: 'auto', stale: false, waypoints: [{ x: 150, y: 150 }] };
+    const original = structuredClone(model);
+    const snapshot = { diagramId: model.id, revision: 0, model };
+    const projected = projectDiagram(snapshot);
+    if (!projected.ok) throw new Error(projected.errors.join(' '));
+    const displayed = adaptDiagramToFlow(snapshot, projected.projection);
+    if (!displayed.ok) throw new Error(displayed.errors.join(' '));
+    const source = displayed.nodes.find(({ id }) => id === 'node:n1')!.handles!.find(({ type }) => type === 'source')!;
+    const target = displayed.nodes.find(({ id }) => id === 'node:n2')!.handles!.find(({ type }) => type === 'target')!;
+    expect(source.x).toBe(100);
+    expect(target.x).toBe(0);
+    expect(source.y).toBeGreaterThan(target.y);
+    const unrelated = displayed.nodes.find(({ id }) => id === 'node:n3')!;
+    expect(unrelated.handles!.map(({ y }) => y)).toEqual([20, 20]);
+    const reverse = displayed.edges.find(({ id }) => id === 'edge:reverse')!.data!;
+    expect(reverse.points.some(({ y }) => y > 178)).toBe(true);
+    expect(reverse.route).toEqual(original.layout.edgeRoutes.reverse);
+    const saved = displayed.edges.find(({ id }) => id === 'edge:e1')!.data!;
+    expect(saved.path).toBe('M 100 122 L 100 94 L 200 94 L 200 122');
+    expect(saved.route).toEqual(original.layout.edgeRoutes.e1);
+    const [one, two] = projected.projection.nodes;
+    expect(transitionPath(two, one, { mode: 'manual', waypoints }, 0).points.slice(1, -1)).toEqual(waypoints);
+    expect(model).toEqual(original);
+  });
+
   it('preserves the normal straight fallback and authored waypoints', () => {
     const model = createDiagram();
     const result = projectDiagram({ diagramId: model.id, revision: 0, model });

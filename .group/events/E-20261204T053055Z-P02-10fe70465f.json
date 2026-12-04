@@ -1,0 +1,47 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261204T053055Z-P02-10fe70465f",
+  "event_type": "question",
+  "group_id": "O",
+  "person_id": "P02",
+  "created_at": "2026-12-04T05:30:55.101420Z",
+  "related_events": [
+    "E-20261204T043602Z-P01-5d088a1a60",
+    "E-20261204T052340Z-P02-e499c7a21f"
+  ],
+  "question_id": "Q-P02-d5ba5ccc85",
+  "change_id": "C-P03-eb434544cd",
+  "blocking": true,
+  "summary": "P01 handoff: validated two-file P02 App bridge for P03 Listener fix-forward",
+  "text": "P01: the attached app_bridge_patch is the complete P02-authored minimal App feedback bridge. Extract as UTF-8 without BOM, preserving original line endings, and verify SHA-256. On the isolated integration candidate after incorporating the exact P03 and canonical baselines, check the base tree, run git apply --check minimal-app-bridge.patch, then apply and verify the resulting tree. This is evidence handoff only. Please use the two-file fix with the P03 Listener fix-forward when preparing canonical integration.",
+  "patch_filename": "minimal-app-bridge.patch",
+  "patch_sha256": "44223b4d86d28c957fd0273debd6e4ea3da03191e1fffc5a4366b0343e64012c",
+  "app_bridge_patch": "diff --git a/src/App.tsx b/src/App.tsx\nindex bdef804..75a3876 100644\n--- a/src/App.tsx\n+++ b/src/App.tsx\n@@ -64,6 +64,7 @@ function EditorApplication({\n     controller.getState,\n   );\n \n+  const [transactionErrors, setTransactionErrors] = useState<string[]>([]);\n   const [persistenceErrors, setPersistenceErrors] = useState(\n     initialPersistenceErrors,\n   );\n@@ -120,9 +121,9 @@ function EditorApplication({\n         </p>\n       </header>\n \n-      {state.errors.length > 0 && (\n+      {transactionErrors.length > 0 && (\n         <div role=\"alert\" aria-live=\"polite\">\n-          {state.errors.map((error, index) => (\n+          {transactionErrors.map((error, index) => (\n             <p key={`${index}-${error}`}>{error}</p>\n           ))}\n         </div>\n@@ -141,7 +142,14 @@ function EditorApplication({\n           snapshot={state.snapshot}\n           projection={state.projection}\n           onTransaction={(transaction) => {\n-            controller.dispatch(transaction);\n+            const result = controller.dispatch(transaction);\n+            if (result.status === 'conflict') {\n+              setTransactionErrors([\n+                `Revision conflict. Current revision: ${result.currentRevision}.`,\n+              ]);\n+              return;\n+            }\n+            setTransactionErrors(result.status === 'invalid' ? result.errors : []);\n           }}\n         />\n       </section>\ndiff --git a/tests/app-persistence.test.tsx b/tests/app-persistence.test.tsx\nindex 6678741..e9700d7 100644\n--- a/tests/app-persistence.test.tsx\n+++ b/tests/app-persistence.test.tsx\n@@ -1,4 +1,4 @@\n-﻿import { fireEvent, render, screen, waitFor } from '@testing-library/react';\n+import { fireEvent, render, screen, waitFor } from '@testing-library/react';\n import { beforeEach, describe, expect, it, vi } from 'vitest';\n import type { DiagramEditorProps } from '../src/editor/contracts';\n import type { DiagramModel } from '../src/model/types';\n@@ -130,4 +130,22 @@ describe('App persistence integration', () => {\n       await screen.findByText('Start|Ready|Added Node'),\n     ).toBeInTheDocument();\n   });\n+\n+  it('shows a rejected edit without changing the canvas or writing storage', async () => {\n+    render(<App />);\n+    const add = await screen.findByRole('button', { name: 'Add test node' });\n+    fireEvent.click(add);\n+    await screen.findByText('Start|Ready|Added Node');\n+    const saved = localStorage.getItem(STORAGE_KEY);\n+    const write = vi.spyOn(Storage.prototype, 'setItem');\n+    try {\n+      fireEvent.click(add);\n+      expect(await screen.findByRole('alert')).toHaveTextContent('added-node');\n+      expect(screen.getByText('Start|Ready|Added Node')).toBeInTheDocument();\n+      expect(localStorage.getItem(STORAGE_KEY)).toBe(saved);\n+      expect(write).not.toHaveBeenCalled();\n+    } finally {\n+      write.mockRestore();\n+    }\n+  });\n });\n",
+  "files": [
+    "src/App.tsx",
+    "tests/app-persistence.test.tsx"
+  ],
+  "base": {
+    "canonical_commit": "abb9da07d1de8e1519e99ed98ad6749bbb35b7ea",
+    "combined_tree": "bc76d62b4ad780d8f3f3e43ca1635ea72c94f1ae",
+    "patched_tree": "20e714d236335373bc5630c1379a516510a9b8bf",
+    "p03_source": "5a0ab62c463ba1bdb9bc74017915f0f0d5455f44"
+  },
+  "validation": {
+    "kind": "previous isolated bridge validation",
+    "p03_exact_source_test": "E-20261204T052215Z-P02-bd98563305",
+    "p02_p03_review": "E-20261204T052340Z-P02-e499c7a21f",
+    "targeted_passed": 6,
+    "targeted_assertions": "Invalid/conflict feedback preserves revision, canvas and storage; the next valid edit updates the canvas and writes once.",
+    "commands": [
+      "node scripts/run-validation.mjs install",
+      "node scripts/run-validation.mjs build",
+      "node scripts/run-validation.mjs test",
+      "git diff --check"
+    ],
+    "vitest_files": 22,
+    "vitest_passed": 178,
+    "result": "PASS",
+    "targeted_files": 2
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261204T052340Z-P02-e499c7a21f",
+  "event_type": "review",
+  "group_id": "O",
+  "person_id": "P02",
+  "created_at": "2026-12-04T05:23:40.343863Z",
+  "related_events": [
+    "E-20261204T040440Z-P03-6e81b83c3e"
+  ],
+  "change_id": "C-P03-eb434544cd",
+  "verdict": "accept_with_changes",
+  "summary": "The exact cumulative source adopts the P02 Listener FIFO handoff and preserves atomic rejection. The App still drops dispatch conflict/invalid results. Pair the existing two-file P02 App feedback and regression bridge with the P03 integration candidate before promoting; the remainder of P02 Stage 4 can be published after that base.",
+  "issues": [
+    "Required: App must render dispatch conflict/invalid directly without relying on a Controller broadcast or autosaving rejected edits. The Stage 4.2 App patch already supplies this behavior.",
+    "P02 Stage 4 owns ordered async persistence. Projection Routing remains a separate P03 delivery."
+  ],
+  "tests_run": [
+    "Exact-source TEST E-20261204T052215Z-P02-bd98563305, TypeScript/Vite production and Vitest 21 files / 154 PASS."
+  ],
+  "inspected_commit": "5a0ab62c463ba1bdb9bc74017915f0f0d5455f44",
+  "evidence": [
+    "Exact fix-forward changes only Controller and Controller tests relative to its parent. FIFO [1,2,3], subscription cancellation/resubscription, exception recovery and atomic rejection are covered. The regular cumulative App still discards dispatch's return value."
+  ]
+}

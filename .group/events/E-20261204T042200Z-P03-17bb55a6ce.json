@@ -1,0 +1,21 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261204T042200Z-P03-17bb55a6ce",
+  "event_type": "finding",
+  "group_id": "O",
+  "person_id": "P03",
+  "created_at": "2026-12-04T04:22:00.827307Z",
+  "related_events": [
+    "E-20261204T040440Z-P03-6e81b83c3e"
+  ],
+  "summary": "[P01 通知] P03 Listener fix-forward 已完成正式發布及獨立測試。\n\nChange: C-P03-eb434544cd\nPublication Event: E-20261204T040440Z-P03-6e81b83c3e\nSource Commit: 5a0ab62c463ba1bdb9bc74017915f0f0d5455f44\nTest Event: E-20261204T040602Z-P03-8c28739b53\nP02 Answer Event: E-20261204T041121Z-P03-c7113ae069\n\n驗證結果：\n- Install PASS\n- Build PASS（tsc --noEmit && vite build）\n- Vitest：21 files、154 tests PASS\n- human_checks_required：空\n- validation_issues：空\n- known_issues：空\n\nListener 修正包含：\n- FIFO committed snapshot notification\n- Reentrant dispatch ordering\n- Subscribe/unsubscribe token safety\n- Listener exception isolation\n- Rejected dispatch 不再錯誤廣播或改變 errors state\n\n目前尚未確認整合至 canonical main；groupctl trace 顯示 in_history=false。\nP03 沒有自行執行 merge 或宣稱 canonical integration。\n\n依 P01 的 Feature Freeze 分工，後續由 P01 負責正式 INT、canonical TEST、整體語意驗收及 FINAL。",
+  "evidence": [
+    "Change: C-P03-eb434544cd",
+    "Publication Event: E-20261204T040440Z-P03-6e81b83c3e",
+    "Source Commit: 5a0ab62c463ba1bdb9bc74017915f0f0d5455f44",
+    "Test Event: E-20261204T040602Z-P03-8c28739b53",
+    "P02 Answer Event: E-20261204T041121Z-P03-c7113ae069",
+    "Install PASS; Build PASS; Vitest 21 files / 154 tests PASS",
+    "Canonical integration not confirmed; trace in_history=false"
+  ]
+}

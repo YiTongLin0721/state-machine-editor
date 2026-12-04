@@ -1,0 +1,97 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261204T073026Z-P01-7158dfe294",
+  "event_type": "change_published",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-04T07:30:26.558340Z",
+  "related_events": [],
+  "change_id": "C-P01-67c46f5350",
+  "branch": "people/P01/final-stage4",
+  "commit": "8b9ef261357473501c70b050db07520c7c3cf19a",
+  "summary": "Supersede C-P01-55f46f3c32 with the verified P02 Stage 4 handoff and preserve P01 projection-only Region routing",
+  "base_commit": "abb9da07d1de8e1519e99ed98ad6749bbb35b7ea",
+  "files_changed": [
+    "src/App.tsx",
+    "src/app/automatic-routing.ts",
+    "src/app/create-initial-diagram.ts",
+    "src/app/persistence-queue.ts",
+    "src/controller/diagram-controller.ts",
+    "src/editor/DiagramEditor.tsx",
+    "src/editor/RegionOverlay.tsx",
+    "src/editor/edgePath.ts",
+    "src/editor/flowAdapter.ts",
+    "src/editor/transactions.ts",
+    "src/persistence/local-storage.ts",
+    "src/region/projected-routing.ts",
+    "tests/DiagramEditorEditing.test.tsx",
+    "tests/app-autosave.test.tsx",
+    "tests/app-persistence.test.tsx",
+    "tests/app-region.test.tsx",
+    "tests/app-routing.test.tsx",
+    "tests/app.test.tsx",
+    "tests/automatic-routing.test.ts",
+    "tests/create-initial-diagram.test.ts",
+    "tests/diagram-controller.test.ts",
+    "tests/edgePath.test.ts",
+    "tests/local-storage.test.ts",
+    "tests/region-persistence-roundtrip.test.ts",
+    "tests/region-projection-invariants.test.ts",
+    "tests/setup.ts",
+    "tests/transaction-special-ids.test.ts"
+  ],
+  "interface_changes": [
+    "Stage 4 adds revision-bound canonical routing, ordered per-diagram writes and Region UI; display-only projected routes and manual geometry are preserved."
+  ],
+  "tests_run": [
+    "[\"node\", \"scripts/run-validation.mjs\", \"install\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"build\"]",
+    "[\"node\", \"scripts/run-validation.mjs\", \"test\"]"
+  ],
+  "known_issues": [
+    "P02 handoff E-20261204T071901Z-P02-e9011f82ce: source 80d1b02803902ec3b6080579d8b641886629b50a and tree 2ad25b9ab67a9b2a21cbbe38cab05775b10c9d5b. All four evidence artifact SHA-256 values and lengths verified; historical 200 Vitest and 20 Playwright apply to that handoff only.",
+    "Router failures retain selectable fallback and diagnostics. Autosave serialization is runtime-local. Final canonical browser acceptance remains pending."
+  ],
+  "proposed_for_integration": true,
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "install"
+        ],
+        "exit_code": 0,
+        "stdout": "\nadded 117 packages, and audited 118 packages in 15s\n\n21 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "build"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.0 building client environment for production...\ntransforming...\n✓ 66 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.46 kB │ gzip:   0.30 kB\ndist/assets/index-YIGkDl6Q.css   16.19 kB │ gzip:   2.91 kB\ndist/assets/index-0S0T_OeY.js   485.23 kB │ gzip: 152.34 kB\n\n✓ built in 555ms\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "test"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/USER/AppData/Local/Temp/groupctl-test-8d6q41wo/checkout\n\n\n Test Files  26 passed (26)\n      Tests  202 passed (202)\n   Start at  15:28:57\n   Duration  66.89s (environment 69%, setup 21%, tests 4%, transform 3%, import 2%, worker 1%)\n\nEnvironment  jsdom was created 26 times · 270.71s total, 69% of tracked time\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\n\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}

@@ -32,7 +32,7 @@ export function insertWaypoint(points: readonly Point[], click: Point): Point[] 
   return waypoints;
 }
 
-function boundary(node: DisplayNode, toward: Point): Point {
+function boundary(node: Pick<DisplayNode, 'kind' | 'geometry'>, toward: Point): Point {
   const kind = node.kind === 'collapsed-region' ? 'initial' : node.kind;
   return getNodeBoundaryPoint(kind, node.geometry, toward);
 }
@@ -64,6 +64,25 @@ function closeNodeDetour(source: DisplayNode, target: DisplayNode, parallelIndex
   const first = { ...a, [along]: a[along] - direction * spread, [across]: track };
   const last = { ...b, [along]: b[along] + direction * spread, [across]: track };
   return polyline([boundary(source, first), first, last, boundary(target, last)]);
+}
+
+function isInsideRectangle(node: DisplayNode, points: readonly Point[]): boolean {
+  if (node.shape !== 'rectangle') return false;
+  const { center, size } = node.geometry;
+  return points.every(({ x, y }) =>
+    Math.abs(x - center.x) <= size.width / 2 &&
+    Math.abs(y - center.y) <= size.height / 2,
+  );
+}
+
+export function isZeroLengthRoute(
+  source: Pick<DisplayNode, 'kind' | 'geometry'>,
+  target: Pick<DisplayNode, 'kind' | 'geometry'>,
+  waypoints: readonly Point[],
+): boolean {
+  const start = boundary(source, waypoints[0] ?? target.geometry.center);
+  const end = boundary(target, waypoints.at(-1) ?? source.geometry.center);
+  return [...waypoints, end].every(({ x, y }) => x === start.x && y === start.y);
 }
 
 export function transitionPath(source: DisplayNode, target: DisplayNode, route: DisplayEdge['route'], parallelIndex: number): EdgePath {
@@ -122,7 +141,15 @@ export function transitionPath(source: DisplayNode, target: DisplayNode, route: 
 
   const start = boundary(source, waypoints[0] ?? targetCenter);
   const end = boundary(target, waypoints.at(-1) ?? sourceCenter);
-  return polyline([start, ...waypoints, end]);
+  const points = [start, ...waypoints, end];
+  // A saved zero-length route or a path covered by a touching state needs a visible detour.
+  // Use the same display detour as the fallback while preserving the route.
+  if (route.mode === 'auto' && source.id !== target.id && closeNodeBounds(source, target) &&
+    (isZeroLengthRoute(source, target, waypoints) ||
+      isInsideRectangle(source, points) || isInsideRectangle(target, points))) {
+    return closeNodeDetour(source, target, parallelIndex);
+  }
+  return polyline(points);
 }
 
 function coordinates({ x, y }: Point): string {

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Background,
   Controls,
@@ -11,10 +11,11 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { createDefaultNodeGeometry } from '../model/geometry';
-import type { DiagramSnapshot, NodeId, Point } from '../model/types';
+import type { DiagramSnapshot, NodeId, Point, RegionId } from '../model/types';
 import type { DiagramEditorProps, DiagramOperation } from './contracts';
 import { adaptDiagramToFlow, type CanvasEdge, type CanvasNode } from './flowAdapter';
 import { insertWaypoint } from './edgePath';
+import { RegionBoundaries, RegionMenu, regionAtBoundary } from './RegionOverlay';
 import { TransitionEdge, WaypointControls } from './TransitionEdge';
 
 function DiagramNode({ data }: NodeProps<CanvasNode>) {
@@ -39,7 +40,7 @@ function DiagramNode({ data }: NodeProps<CanvasNode>) {
         {data.label}
       </span>
       <Handle type="target" position={Position.Left} isConnectable={data.nodeId !== undefined} style={{ visibility: data.nodeId === undefined ? 'hidden' : undefined }} />
-      <Handle type="source" position={Position.Right} isConnectable={data.nodeId !== undefined} style={{ visibility: data.nodeId === undefined ? 'hidden' : undefined }} />
+      <Handle type="source" position={Position.Right} isConnectable={data.nodeId !== undefined} style={{ top: data.sourceHandleHeight === undefined ? undefined : `${data.sourceHandleHeight * 100}%`, visibility: data.nodeId === undefined ? 'hidden' : undefined }} />
     </div>
   );
 }
@@ -52,7 +53,7 @@ type Gesture = Pick<DiagramSnapshot, 'diagramId' | 'revision'> & {
   nodeId: NodeId;
 };
 
-type Selection = { diagramId: string; kind: 'node' | 'edge'; displayId: string };
+type Selection = { diagramId: string; revision: number; kind: 'node' | 'edge'; displayId: string };
 type WaypointSelection = Pick<DiagramSnapshot, 'diagramId' | 'revision'> & {
   displayId: string;
   index: number;
@@ -74,6 +75,18 @@ export function DiagramEditor({ snapshot, projection, onTransaction }: DiagramEd
   const waypointGesture = useRef<WaypointGesture | null>(null);
   const [waypointSelection, setWaypointSelection] = useState<WaypointSelection | null>(null);
   const [routePreview, setRoutePreview] = useState<(WaypointSelection & { waypoints: Point[] }) | null>(null);
+  const [regionMenu, setRegionMenu] = useState<{
+    snapshot: DiagramSnapshot;
+    regionId: RegionId;
+    collapse: boolean;
+    client: Point;
+  } | null>(null);
+  const closeRegionMenu = useCallback(() => setRegionMenu(null), []);
+  const activeRegionMenu = regionMenu?.snapshot === snapshot && (
+    regionMenu.collapse
+      ? projection.expandedRegions.some(({ regionId }) => regionId === regionMenu.regionId)
+      : projection.nodes.some(({ regionId, kind }) => regionId === regionMenu.regionId && kind === 'collapsed-region')
+  ) ? regionMenu : null;
   const currentPreview = preview?.diagramId === snapshot.diagramId && preview.revision === snapshot.revision
     ? preview
     : undefined;
@@ -103,6 +116,9 @@ export function DiagramEditor({ snapshot, projection, onTransaction }: DiagramEd
   const selected = selection?.diagramId === snapshot.diagramId ? selection : null;
   const selectedNode = selected?.kind === 'node' ? flow.nodes.find((node) => node.id === selected.displayId && node.deletable) : undefined;
   const selectedEdge = selected?.kind === 'edge' ? flow.edges.find((edge) => edge.id === selected.displayId && edge.deletable) : undefined;
+  const resetEdgeId = selected?.revision === snapshot.revision && !currentRoutePreview
+    ? selectedEdge?.data?.edgeId
+    : undefined;
   const selectedWaypoint = waypointSelection?.diagramId === snapshot.diagramId &&
     waypointSelection.revision === snapshot.revision && waypointSelection.displayId === selectedEdge?.id
     ? waypointSelection
@@ -186,7 +202,7 @@ export function DiagramEditor({ snapshot, projection, onTransaction }: DiagramEd
   function select(kind: Selection['kind'], displayId: string, editable: boolean) {
     cancelWaypoint();
     setWaypointSelection(null);
-    setSelection(editable ? { diagramId: snapshot.diagramId, kind, displayId } : null);
+    setSelection(editable ? { diagramId: snapshot.diagramId, revision: snapshot.revision, kind, displayId } : null);
   }
 
   function addState() {
@@ -220,6 +236,16 @@ export function DiagramEditor({ snapshot, projection, onTransaction }: DiagramEd
     });
   };
 
+  function resetRoute() {
+    if (resetEdgeId === undefined || activeWaypoint()) return;
+    setWaypointSelection(null);
+    submit({
+      type: 'set-edge-route',
+      edgeId: resetEdgeId,
+      route: { mode: 'auto', stale: true, waypoints: [] },
+    });
+  }
+
   function deleteSelection() {
     if (selectedWaypoint) return;
     const nodeId = selectedNode?.data.nodeId;
@@ -234,6 +260,7 @@ export function DiagramEditor({ snapshot, projection, onTransaction }: DiagramEd
       <div role="group" aria-label="Diagram actions" style={{ display: 'flex', gap: 8, padding: 8 }}>
         <button type="button" onClick={addState} disabled={!instance}>Add State</button>
         <button type="button" onClick={deleteSelection} disabled={!!selectedWaypoint || (!selectedNode && !selectedEdge)}>Delete selected</button>
+        <button type="button" onClick={resetRoute} disabled={resetEdgeId === undefined}>Reset Route</button>
         <button type="button" onClick={deleteWaypoint} disabled={!selectedWaypoint || !!currentRoutePreview}>Delete Waypoint</button>
       </div>
       <div ref={canvas}>
@@ -275,6 +302,28 @@ export function DiagramEditor({ snapshot, projection, onTransaction }: DiagramEd
                 submit({ type: 'move-node', nodeId: active.nodeId, center: { ...node.position } });
               }
             }}
+            onPaneContextMenu={(event) => {
+              if (!instance) return;
+              const client = { x: event.clientX, y: event.clientY };
+              const region = regionAtBoundary(
+                projection.expandedRegions,
+                instance.screenToFlowPosition(client, { snapToGrid: false }),
+                7 / instance.getZoom(),
+              );
+              if (!region) return;
+              event.preventDefault();
+              setRegionMenu({ snapshot, regionId: region.regionId, collapse: true, client });
+            }}
+            onNodeContextMenu={(event, node) => {
+              const proxy = projection.nodes.find(({ id, kind }) => id === node.id && kind === 'collapsed-region');
+              if (proxy?.regionId === undefined) return;
+              event.preventDefault();
+              setRegionMenu({
+                snapshot, regionId: proxy.regionId, collapse: false,
+                client: { x: event.clientX, y: event.clientY },
+              });
+            }}
+            onMoveStart={closeRegionMenu}
             onNodeClick={(_, node) => select('node', node.id, node.deletable === true)}
             onEdgeClick={(_, edge) => select('edge', edge.id, edge.deletable === true)}
             onEdgeDoubleClick={addWaypoint}
@@ -291,11 +340,29 @@ export function DiagramEditor({ snapshot, projection, onTransaction }: DiagramEd
             zoomOnDoubleClick={false}
             fitView
           >
+            {projection.expandedRegions.length > 0 && (
+              <RegionBoundaries regions={projection.expandedRegions} definitions={snapshot.model.graph.regions} />
+            )}
             <Background />
             <Controls showInteractive={false} />
           </ReactFlow>
         </WaypointControls.Provider>
       </div>
+      {activeRegionMenu && (
+        <RegionMenu
+          client={activeRegionMenu.client}
+          collapse={activeRegionMenu.collapse}
+          close={closeRegionMenu}
+          apply={() => {
+            closeRegionMenu();
+            submit({
+              type: 'set-region-collapsed',
+              regionId: activeRegionMenu.regionId,
+              collapsed: activeRegionMenu.collapse,
+            });
+          }}
+        />
+      )}
     </div>
   );
 }
