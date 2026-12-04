@@ -1,4 +1,4 @@
-﻿import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DiagramEditorProps } from '../src/editor/contracts';
 import type { DiagramModel } from '../src/model/types';
@@ -129,5 +129,23 @@ describe('App persistence integration', () => {
     expect(
       await screen.findByText('Start|Ready|Added Node'),
     ).toBeInTheDocument();
+  });
+
+  it('shows a rejected edit without changing the canvas or writing storage', async () => {
+    render(<App />);
+    const add = await screen.findByRole('button', { name: 'Add test node' });
+    fireEvent.click(add);
+    await screen.findByText('Start|Ready|Added Node');
+    const saved = localStorage.getItem(STORAGE_KEY);
+    const write = vi.spyOn(Storage.prototype, 'setItem');
+    try {
+      fireEvent.click(add);
+      expect(await screen.findByRole('alert')).toHaveTextContent('added-node');
+      expect(screen.getByText('Start|Ready|Added Node')).toBeInTheDocument();
+      expect(localStorage.getItem(STORAGE_KEY)).toBe(saved);
+      expect(write).not.toHaveBeenCalled();
+    } finally {
+      write.mockRestore();
+    }
   });
 });

@@ -64,6 +64,7 @@ function EditorApplication({
     controller.getState,
   );
 
+  const [transactionErrors, setTransactionErrors] = useState<string[]>([]);
   const [persistenceErrors, setPersistenceErrors] = useState(
     initialPersistenceErrors,
   );
@@ -120,9 +121,9 @@ function EditorApplication({
         </p>
       </header>
 
-      {state.errors.length > 0 && (
+      {transactionErrors.length > 0 && (
         <div role="alert" aria-live="polite">
-          {state.errors.map((error, index) => (
+          {transactionErrors.map((error, index) => (
             <p key={`${index}-${error}`}>{error}</p>
           ))}
         </div>
@@ -141,7 +142,14 @@ function EditorApplication({
           snapshot={state.snapshot}
           projection={state.projection}
           onTransaction={(transaction) => {
-            controller.dispatch(transaction);
+            const result = controller.dispatch(transaction);
+            if (result.status === 'conflict') {
+              setTransactionErrors([
+                `Revision conflict. Current revision: ${result.currentRevision}.`,
+              ]);
+              return;
+            }
+            setTransactionErrors(result.status === 'invalid' ? result.errors : []);
           }}
         />
       </section>
