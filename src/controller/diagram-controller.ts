@@ -1,4 +1,5 @@
 ﻿import type { DiagramSnapshot } from '../model/types';
+import { routeCollapsedRegionEdges } from '../region/projected-routing';
 import { applyDiagramTransaction } from '../editor/transactions';
 import type {
   DiagramTransaction,
@@ -41,7 +42,7 @@ export class DiagramController {
 
     this.state = {
       snapshot,
-      projection: result.projection,
+      projection: routeCollapsedRegionEdges(result.projection),
       errors: [],
     };
   }
@@ -91,7 +92,7 @@ export class DiagramController {
 
     this.updateState({
       snapshot: result.snapshot,
-      projection: projectionResult.projection,
+      projection: routeCollapsedRegionEdges(projectionResult.projection),
       errors: [],
     });
 

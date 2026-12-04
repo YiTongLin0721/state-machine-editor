@@ -66,6 +66,52 @@ describe('DiagramController', () => {
     expect(state.errors).toEqual([]);
   });
 
+  it('reroutes collapsed Region edges around visible nodes without writing canonical routes', () => {
+    const original = snapshot();
+    original.model.graph.nodes.push({ id: 'obstacle', label: 'Obstacle', kind: 'state' });
+    original.model.layout.nodeGeometry.obstacle = {
+      center: { x: 240, y: 65 }, size: { width: 40, height: 40 },
+    };
+    const controller = new DiagramController(original);
+    const states: ReturnType<DiagramController['getState']>[] = [];
+    controller.subscribe((state) => states.push(state));
+
+    const setCollapsed = (collapsed: boolean) => controller.dispatch(transaction(
+      controller.getState().snapshot,
+      [{ type: 'set-region-collapsed', regionId: 'r1', collapsed }],
+    ));
+    expect(setCollapsed(true).status).toBe('applied');
+
+    const collapsed = controller.getState();
+    const proxy = collapsed.projection.nodes.find(({ id }) => id === 'region:r1');
+    expect(proxy).toMatchObject({
+      shape: 'ellipse', geometry: { size: { width: 56, height: 56 } },
+    });
+    const incoming = collapsed.projection.edges.find(({ edgeId }) => edgeId === 'e3');
+    const outgoing = collapsed.projection.edges.find(({ edgeId }) => edgeId === 'e2');
+    expect(incoming).toMatchObject({
+      source: 'node:n3', target: 'region:r1', route: { mode: 'auto', stale: false },
+    });
+    expect(outgoing).toMatchObject({
+      source: 'region:r1', target: 'node:n3', route: { mode: 'auto', stale: false },
+    });
+    expect(incoming?.route.waypoints.length).toBeGreaterThan(0);
+    expect(outgoing?.route.waypoints.length).toBeGreaterThan(0);
+    expect(collapsed.snapshot.model.layout).toEqual(original.model.layout);
+    expect(collapsed.projection.nodes.find(({ id }) => id === 'node:obstacle')?.geometry)
+      .toEqual(original.model.layout.nodeGeometry.obstacle);
+    expect(states).toEqual([collapsed]);
+
+    expect(setCollapsed(false).status).toBe('applied');
+    const expanded = controller.getState();
+    expect(expanded.projection.nodes.find(({ id }) => id === 'node:n1')?.geometry)
+      .toEqual(original.model.layout.nodeGeometry.n1);
+    expect(expanded.projection.edges.find(({ edgeId }) => edgeId === 'e3')?.route)
+      .toEqual(original.model.layout.edgeRoutes.e3);
+    expect(expanded.snapshot.model.layout).toEqual(original.model.layout);
+  });
+
+
   it('preserves the snapshot when a transaction has a stale revision', () => {
     const controller = new DiagramController(snapshot());
     const originalSnapshot = controller.getState().snapshot;

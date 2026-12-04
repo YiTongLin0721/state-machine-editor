@@ -10,6 +10,14 @@ vi.mock('../src/editor/DiagramEditor', () => ({
         {snapshot.model.graph.nodes.map((node) => node.label).join('|')}
       </output>
 
+      <output data-testid="revision">{snapshot.revision}</output>
+      <button type="button" onClick={() => onTransaction({
+        diagramId: snapshot.diagramId,
+        baseRevision: snapshot.revision + 1,
+        operations: [],
+      })}>
+        Submit conflicting edit
+      </button>
       <button
         type="button"
         onClick={() => {
@@ -144,6 +152,30 @@ describe('App persistence integration', () => {
       expect(screen.getByText('Start|Ready|Added Node')).toBeInTheDocument();
       expect(localStorage.getItem(STORAGE_KEY)).toBe(saved);
       expect(write).not.toHaveBeenCalled();
+    } finally {
+      write.mockRestore();
+    }
+  });
+
+  it('preserves revision and storage on conflict, then clears the alert and saves a valid edit', async () => {
+    render(<App />);
+    const conflict = await screen.findByRole('button', { name: 'Submit conflicting edit' });
+    const saved = localStorage.getItem(STORAGE_KEY);
+    const write = vi.spyOn(Storage.prototype, 'setItem');
+    try {
+      fireEvent.click(conflict);
+      expect(await screen.findByRole('alert')).toHaveTextContent('Revision conflict. Current revision: 0.');
+      expect(screen.getByTestId('revision')).toHaveTextContent(/^0$/);
+      expect(screen.getByTestId('node-labels')).toHaveTextContent(/^Start\|Ready$/);
+      expect(localStorage.getItem(STORAGE_KEY)).toBe(saved);
+      expect(write).not.toHaveBeenCalled();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Add test node' }));
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.getByTestId('revision')).toHaveTextContent(/^1$/);
+      await waitFor(() => expect(write).toHaveBeenCalledTimes(1));
+      expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).graph.nodes)
+        .toEqual(expect.arrayContaining([expect.objectContaining({ id: 'added-node' })]));
     } finally {
       write.mockRestore();
     }
