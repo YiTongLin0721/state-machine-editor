@@ -1,0 +1,64 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261204T082928Z-P01-69f7fb3907",
+  "event_type": "integration_result",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-04T08:29:28.805421Z",
+  "related_events": [
+    "E-20261204T081541Z-P01-2d20803091"
+  ],
+  "change_id": "C-P01-a8b8c3bfbc",
+  "target_branch": "people/P01/startup-integration",
+  "result": "success",
+  "merge_commit": "c4a6370621d980babf190a85119430538c84673d",
+  "conflicts": [],
+  "conflict_resolution_summary": "No merge conflicts. Verified the exact source tree; all tests run without changing test limits.",
+  "verification": {
+    "build": "pass",
+    "tests": "pass",
+    "semantic_review": "pass"
+  },
+  "summary": "P01 author semantic self-assessment, not an independent review. Candidate tree equals exact accepted self-reviewed source; diff from canonical contains only App subscription timing and the regression. Older independent Stage 4 review remains separately recorded.",
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "install"
+        ],
+        "exit_code": 0,
+        "stdout": "\nadded 117 packages, and audited 118 packages in 22s\n\n21 packages are looking for funding\n  run `npm fund` for details\n\nfound 0 vulnerabilities\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "build"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.0 building client environment for production...\ntransforming...\n✓ 66 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.46 kB │ gzip:   0.30 kB\ndist/assets/index-YIGkDl6Q.css   16.19 kB │ gzip:   2.91 kB\ndist/assets/index-BB-D4Sj7.js   485.24 kB │ gzip: 152.34 kB\n\n✓ built in 460ms\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      },
+      {
+        "argv": [
+          "node",
+          "scripts/run-validation.mjs",
+          "test"
+        ],
+        "exit_code": 0,
+        "stdout": "\n> state-machine-editor@0.1.0 test\n> vitest run\n\n\n RUN  v5.1.2 C:/Users/USER/AppData/Local/Temp/groupctl-test-4_q1654q/checkout\n\n\n Test Files  26 passed (26)\n      Tests  203 passed (203)\n   Start at  16:28:25\n   Duration  58.85s (environment 71%, setup 19%, tests 5%, transform 3%, import 2%)\n\nEnvironment  jsdom was created 26 times · 75.94s total, 71% of tracked time\n             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)\n             learn more: https://vitest.dev/guide/improving-performance#test-environments\n\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}
