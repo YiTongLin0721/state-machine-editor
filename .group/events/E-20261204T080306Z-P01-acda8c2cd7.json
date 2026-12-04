@@ -1,0 +1,39 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261204T080306Z-P01-acda8c2cd7",
+  "event_type": "finding",
+  "group_id": "O",
+  "person_id": "P01",
+  "created_at": "2026-12-04T08:03:06.472306Z",
+  "related_events": [
+    "E-20261201T014606Z-P03-20367c102d",
+    "E-20261202T062350Z-P02-a4daa82185",
+    "E-20261203T114309Z-P02-c57cbd5014",
+    "E-20261203T142019Z-P02-c7c52dbf2c",
+    "E-20261203T161538Z-P03-cae9bfc8b9",
+    "E-20261203T164800Z-P02-d984f4dabb",
+    "E-20261204T052340Z-P02-e499c7a21f",
+    "E-20261204T080128Z-P01-4d5ad49699",
+    "E-20261204T075122Z-P02-61d854ce7b"
+  ],
+  "summary": "Close seven historical review concerns using the superseding fixes verified in C-P01-171426d751. Original verdicts remain immutable.",
+  "change_id": "C-P01-171426d751",
+  "resolves_events": [
+    "E-20261201T014606Z-P03-20367c102d",
+    "E-20261202T062350Z-P02-a4daa82185",
+    "E-20261203T114309Z-P02-c57cbd5014",
+    "E-20261203T142019Z-P02-c7c52dbf2c",
+    "E-20261203T161538Z-P03-cae9bfc8b9",
+    "E-20261203T164800Z-P02-d984f4dabb",
+    "E-20261204T052340Z-P02-e499c7a21f"
+  ],
+  "evidence": [
+    "E-20261201T014606Z-P03-20367c102d: C-P01-fad12d3c31 revised the shared contracts. Final source persists Region geometry and view state, names display IDs by kind, projects internal and cross-Region edges, preserves canonical geometry/routes, restores without layout and uses revision-bound transactions. Region invariants, transaction and persistence-roundtrip tests cover these contracts.",
+    "E-20261202T062350Z-P02-a4daa82185: C-P01-53d6d98610 fixed parallel obstacle anchors, covered by layout-coordinate-routing regressions. Final App uses missing-only initialization, preserves restored layout and commits only current successful automatic routes with partial-result diagnostics; projected routes use a display-only graph. Router limits remain documented.",
+    "E-20261203T114309Z-P02-c57cbd5014: C-P01-75e71c857d and INT E-20261203T130707Z-P01-740524d0cb repaired first writes for prototype-like keys; editor-transactions regressions verify constructor and toString. Stage 4 provides the separate revision-bound missing/stale routing coordinator and diagnostics.",
+    "E-20261203T142019Z-P02-c7c52dbf2c: C-P03-eb434544cd fixes FIFO listener delivery; Stage 4 adds ordered per-diagram saves, routing diagnostics, Reset Route and Region UI. The cumulative delivery includes the LocalStorage adapter approved for bundled delivery and the P01 display-only router.",
+    "E-20261203T161538Z-P03-cae9bfc8b9: C-P01-c5d91c4aba fixes perpendicular collinearity and per-edge counting of zero-length routes. P03 exact-source accept E-20261203T182015Z-P03-0b83c35842 and Phase 5 INT E-20261204T015127Z-P01-17e89e6c79 verify the superseding correction.",
+    "E-20261203T164800Z-P02-d984f4dabb: The final cumulative tree retains the P03 listener fix and earlier P02 fallback, renders transaction return errors in the App, and includes ordered autosave and display-only Projection Routing. Optional three-level fixture geometry debt is not represented as an additional containment guarantee; nested UI behavior has independent browser evidence.",
+    "E-20261204T052340Z-P02-e499c7a21f: The verified P02 App Bridge and Stage 4 App render conflict/invalid errors directly, without controller broadcasts or writes for rejected edits. Recovery, same-ID remount queue and isolated projected routes are covered by the final regressions and exact-source P02 accept."
+  ]
+}
