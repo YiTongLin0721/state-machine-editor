@@ -1,4 +1,5 @@
 ﻿import type { DiagramSnapshot } from '../model/types';
+import { applyRouteResult, type RouteResult } from '../layout';
 import { routeCollapsedRegionEdges } from '../region/projected-routing';
 import { applyDiagramTransaction } from '../editor/transactions';
 import type {
@@ -72,6 +73,14 @@ export class DiagramController {
       transaction,
     );
 
+    return this.commit(result);
+  }
+
+  applyAutomaticRoutes(result: RouteResult): TransactionResult {
+    return this.commit(applyRouteResult(this.state.snapshot, result));
+  }
+
+  private commit(result: TransactionResult): TransactionResult {
     if (result.status !== 'applied') {
       return result;
     }

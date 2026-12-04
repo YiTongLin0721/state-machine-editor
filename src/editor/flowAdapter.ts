@@ -4,7 +4,7 @@ import type { DiagramSnapshot, Point } from '../model/types';
 import { validateDiagramModel } from '../model/validation';
 import type { DisplayEdge, DisplayNode, RegionProjection } from '../region/contracts';
 
-export type CanvasNode = Node<Pick<DisplayNode, 'nodeId' | 'regionId' | 'kind' | 'label' | 'shape'>, 'diagram-node'>;
+export type CanvasNode = Node<Pick<DisplayNode, 'nodeId' | 'regionId' | 'kind' | 'label' | 'shape'> & { sourceHandleHeight?: number }, 'diagram-node'>;
 export type CanvasEdge = Edge<Pick<DisplayEdge, 'edgeId' | 'route'> & { path: string; points: Point[] }, 'transition'>;
 
 type FlowResult =
@@ -30,6 +30,16 @@ export function adaptDiagramToFlow(
     return validation;
   }
 
+  const handleCenter = (node: DisplayNode) =>
+    node.nodeId !== undefined && node.kind !== 'collapsed-region' && preview?.displayId === node.id
+      ? preview.center
+      : node.geometry.center;
+  const targetPositions = new Set(projection.nodes
+    .filter(({ nodeId, kind, geometry }) => nodeId !== undefined && kind !== 'collapsed-region' && geometry?.center && geometry?.size)
+    .map((node) => {
+      const { x, y } = handleCenter(node);
+      return JSON.stringify([x - node.geometry.size.width / 2, y]);
+    }));
   const displayNodes = new Map<string, DisplayNode>();
   const nodes: CanvasNode[] = [];
   for (const node of projection.nodes) {
@@ -45,17 +55,21 @@ export function adaptDiagramToFlow(
       return { ok: false, errors: [`Display node "${id}" has missing or invalid geometry.`] };
     }
     const editable = nodeId !== undefined && kind !== 'collapsed-region';
-    const center = editable && preview?.displayId === id ? preview.center : geometry.center;
+    const center = handleCenter(node);
+    // When the next state's target covers this source, move just that source.
+    const sourceHandleHeight = editable && targetPositions.has(
+      JSON.stringify([center.x + geometry.size.width / 2, center.y]),
+    ) ? 0.75 : undefined;
     displayNodes.set(id, { ...node, geometry: { ...geometry, center } });
     nodes.push({
       id,
       type: 'diagram-node',
-      data: { nodeId, regionId, kind, label, shape },
+      data: { nodeId, regionId, kind, label, shape, sourceHandleHeight },
       position: { ...center },
       origin: [0.5, 0.5],
       ...geometry.size,
       handles: [
-        { type: 'source', position: Position.Right, x: geometry.size.width, y: geometry.size.height / 2 },
+        { type: 'source', position: Position.Right, x: geometry.size.width, y: geometry.size.height * (sourceHandleHeight ?? 0.5) },
         { type: 'target', position: Position.Left, x: 0, y: geometry.size.height / 2 },
       ],
       ariaLabel: kind === 'collapsed-region' ? `Collapsed region: ${label}` : label,

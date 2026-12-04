@@ -15,13 +15,16 @@ const flow = vi.hoisted(() => ({ props: undefined as FlowProps | undefined }));
 vi.mock('@xyflow/react', async (importOriginal) => ({
   ...await importOriginal<typeof import('@xyflow/react')>(),
   BaseEdge: () => null,
+  Background: () => null,
+  Controls: () => null,
+  ViewportPortal: ({ children }: { children: React.ReactNode }) => children,
   EdgeLabelRenderer: ({ children }: { children: React.ReactNode }) => children,
   ReactFlow: (props: FlowProps) => {
     flow.props = props;
     const Edge = props.edgeTypes?.transition;
-    return Edge && props.edges?.map((edge) => (
+    return <>{props.children}{Edge && props.edges?.map((edge) => (
       <Edge key={edge.id} {...edge as EdgeProps<CanvasEdge>} type={edge.type} data={edge.data} />
-    ));
+    ))}</>;
   },
 }));
 
@@ -72,7 +75,7 @@ function clickEdge(id: string) {
 
 function setViewport() {
   const screenToFlowPosition = ({ x, y }: { x: number; y: number }) => ({ x: (x - 20) / 2, y: (y - 40) / 2 });
-  act(() => flow.props!.onInit!({ screenToFlowPosition } as unknown as Parameters<NonNullable<FlowProps['onInit']>>[0]));
+  act(() => flow.props!.onInit!({ screenToFlowPosition, getZoom: () => 2 } as unknown as Parameters<NonNullable<FlowProps['onInit']>>[0]));
 }
 
 function doubleClickEdge(id: string, x: number, y: number) {
@@ -146,7 +149,7 @@ describe('Diagram Editor editing', () => {
     const original = fixture();
     const { snapshot } = editing(original);
     const screenToFlowPosition = vi.fn(() => ({ x: 600, y: 400 }));
-    act(() => flow.props!.onInit!({ screenToFlowPosition } as unknown as Parameters<NonNullable<FlowProps['onInit']>>[0]));
+    act(() => flow.props!.onInit!({ screenToFlowPosition, getZoom: () => 2 } as unknown as Parameters<NonNullable<FlowProps['onInit']>>[0]));
     fireEvent.click(screen.getByRole('button', { name: 'Add State' }));
     fireEvent.click(screen.getByRole('button', { name: 'Add State' }));
     const [first, second] = snapshot().model.graph.nodes.slice(3);
@@ -266,3 +269,99 @@ describe('Diagram Editor editing', () => {
     expect(button).toHaveStyle({ left: '240px', top: '120px' });
   });
 });
+
+it('resets only a current editable canonical route and protects projected edges', () => {
+  const original = fixture();
+  const { snapshot, onTransaction } = editing(original);
+  const button = screen.getByRole('button', { name: 'Reset Route' });
+  expect(button).toBeDisabled();
+  clickEdge('edge:e3');
+  expect(button).toBeEnabled();
+  fireEvent.click(button);
+  expect(onTransaction).toHaveBeenCalledExactlyOnceWith({
+    diagramId: original.diagramId,
+    baseRevision: original.revision,
+    operations: [{ type: 'set-edge-route', edgeId: 'e3', route: { mode: 'auto', stale: true, waypoints: [] } }],
+  });
+  expect(snapshot().model.layout.edgeRoutes.e5).toEqual(original.model.layout.edgeRoutes.e5);
+  expect(snapshot().model.layout.nodeGeometry).toEqual(original.model.layout.nodeGeometry);
+  expect(button).toBeDisabled();
+
+  cleanup();
+  const collapsed = editing(fixture(true));
+  clickEdge('edge:e3');
+  const proxyButton = screen.getByRole('button', { name: 'Reset Route' });
+  expect(proxyButton).toBeDisabled();
+  fireEvent.click(proxyButton);
+  expect(collapsed.onTransaction).not.toHaveBeenCalled();
+});
+
+it('uses canonical Region bounds and picks the deepest overlapping boundary', () => {
+  const original = fixture();
+  original.model.layout.regionGeometry.r2 = { bounds: { x: 100, y: 0, width: 130, height: 100 } };
+  const { snapshot, onTransaction } = editing(original);
+  expect(screen.getByText('Outer').parentElement).toHaveStyle({
+    left: '0px', top: '0px', width: '240px', height: '140px', pointerEvents: 'none',
+  });
+  expect(screen.getByText('Inner').parentElement).toHaveStyle({
+    left: '100px', top: '0px', width: '130px', height: '100px',
+  });
+  setViewport();
+  rightClickBoundary(160, 0);
+  expect(onTransaction).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Collapse Region' }));
+  expect(onTransaction).toHaveBeenCalledExactlyOnceWith({
+    diagramId: original.diagramId, baseRevision: 1,
+    operations: [{ type: 'set-region-collapsed', regionId: 'r2', collapsed: true }],
+  });
+  expect(snapshot().model.view.collapsedRegionIds).toEqual(['r2']);
+  expect(snapshot().model.layout).toEqual(original.model.layout);
+
+  rightClickBoundary(10, 0);
+  fireEvent.click(screen.getByRole('button', { name: 'Collapse Region' }));
+  expect(flow.props!.nodes!.map(({ id }) => id)).toEqual(['node:n3', 'region:r1']);
+  expect(flow.props!.edges!.map(({ id }) => id)).not.toContain('edge:e1');
+  expect(flow.props!.edges!.find(({ id }) => id === 'edge:e3')?.data?.route)
+    .toEqual({ mode: 'auto', stale: true, waypoints: [] });
+  expect(snapshot().model.layout.edgeRoutes.e3).toEqual(original.model.layout.edgeRoutes.e3);
+
+  rightClickProxy('region:r1');
+  fireEvent.click(screen.getByRole('button', { name: 'Expand Region' }));
+  expect(snapshot().model.view.collapsedRegionIds).toEqual(['r2']);
+  expect(flow.props!.nodes!.map(({ id }) => id)).toContain('region:r2');
+  rightClickProxy('region:r2');
+  fireEvent.click(screen.getByRole('button', { name: 'Expand Region' }));
+  expect(snapshot().model.view.collapsedRegionIds).toEqual([]);
+  expect(snapshot().model.layout).toEqual(original.model.layout);
+  expect(flow.props!.edges!.find(({ id }) => id === 'edge:e3')?.data?.route)
+    .toEqual(original.model.layout.edgeRoutes.e3);
+});
+
+it('dismisses the menu without editing on Escape, outside click and stale revision', () => {
+  const { onTransaction } = editing();
+  setViewport();
+  rightClickBoundary(20, 0);
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(screen.queryByRole('button', { name: 'Collapse Region' })).toBeNull();
+  rightClickBoundary(20, 0);
+  fireEvent.pointerDown(document.body);
+  expect(screen.queryByRole('button', { name: 'Collapse Region' })).toBeNull();
+  expect(onTransaction).not.toHaveBeenCalled();
+  rightClickBoundary(20, 0);
+  connect('node:n2', 'node:n3');
+  expect(screen.queryByRole('button', { name: 'Collapse Region' })).toBeNull();
+  expect(onTransaction).toHaveBeenCalledTimes(1);
+});
+
+function rightClickBoundary(x: number, y: number) {
+  const event = { clientX: 2 * x + 20, clientY: 2 * y + 40, preventDefault: vi.fn() };
+  act(() => flow.props!.onPaneContextMenu!(event as unknown as React.MouseEvent));
+  expect(event.preventDefault).toHaveBeenCalled();
+}
+
+function rightClickProxy(id: string) {
+  const node = flow.props!.nodes!.find((entry) => entry.id === id)!;
+  const event = { clientX: 50, clientY: 70, preventDefault: vi.fn() };
+  act(() => flow.props!.onNodeContextMenu!(event as unknown as React.MouseEvent, node));
+  expect(event.preventDefault).toHaveBeenCalled();
+}
