@@ -448,5 +448,15 @@ preserved with a warning; the engine does not resize or translate it. The
 visibility-grid router can fail at its configured bound, and the formal
 `InitialLayout` adapter throws for an unrouteable missing Edge. Region-crossing
 cost is heuristic, not a hard restriction. React Flow UI, Region
-collapse/expand, persistence backends, and full layout-quality evaluation
-remain out of scope.
+collapse/expand, and persistence backends remain out of scope.
+
+## Quality evaluation and benchmark
+
+`benchmarks/layout-quality.ts` evaluates combinatorial and geometric
+crossings, node overlap, edge-node intersections, route length and bends,
+collinear overlap, bounding area, Region containment, missing geometry,
+routing failures, and runtime without mutating its inputs. Fixed fixtures and
+seeded 10/25/50/100-node graphs compare the default baseline, no crossing
+reduction, barycenter, median, and both transposition variants. The metric
+definitions, measured results, and reproducible benchmark command are in
+[layout-quality-benchmark.md](./layout-quality-benchmark.md).
